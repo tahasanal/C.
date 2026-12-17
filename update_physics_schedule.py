@@ -1,27 +1,40 @@
-import argparse
+import csv
+import io
 import json
 import re
+import sys
 from datetime import datetime
 from pathlib import Path
-from urllib.parse import urljoin
+from urllib.parse import parse_qs, urlencode, urlparse, urlunparse
 
 import requests
 from bs4 import BeautifulSoup
 
+# Windows terminalinde Türkçe karakter bozulmasını () önler
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 DEFAULT_URL = "http://physics.fen.comu.edu.tr/ogrenci/haftalik-ders-programi-r6.html"
 DAYS = ["Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi", "Pazar"]
 
+# Betik sayfada bulamazsa yedek olarak doğrudan kullanılacak linkler
+FALLBACK_SHEET_URLS = [
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=2070577976&single=true",
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=910524141&single=true",
+    "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=734314207&single=true",
+]
 
-def fetch_html(url: str, timeout: int = 20) -> str:
+
+def fetch_text(url: str, timeout: int = 20) -> str:
     headers = {
         "User-Agent": (
-            "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
             "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
         )
     }
     resp = requests.get(url, headers=headers, timeout=timeout)
     resp.raise_for_status()
-    resp.encoding = resp.apparent_encoding or "utf-8"
+    resp.encoding = "utf-8"
     return resp.text
 
 
@@ -29,72 +42,103 @@ def clean_cell(text: str) -> str:
     return re.sub(r"\s+", " ", text or "").strip()
 
 
-def parse_html_tables(html: str) -> list[dict[str, str]]:
-    soup = BeautifulSoup(html, "html.parser")
-    entries: list[dict[str, str]] = []
-
-    for table in soup.find_all("table"):
-        rows = table.find_all("tr")
-        if not rows:
-            continue
-
-        # Yatay veya dikey gün başlıklarını kontrol et
-        header_cells = [clean_cell(c.get_text()) for c in rows[0].find_all(["th", "td"])]
-        matched_day_cols = {
-            idx: day
-            for idx, cell in enumerate(header_cells)
-            for day in DAYS
-            if day.lower() in cell.lower()
-        }
-
-        if matched_day_cols:
-            # Sütunlar gün, satırlar saat dilimi ise
-            for row in rows[1:]:
-                cells = [clean_cell(c.get_text()) for c in row.find_all(["th", "td"])]
-                if not cells:
-                    continue
-                time_slot = cells[0] if cells else ""
-                for col_idx, day_name in matched_day_cols.items():
-                    if col_idx < len(cells) and cells[col_idx]:
-                        entries.append(
-                            {
-                                "day": day_name,
-                                "time": time_slot,
-                                "course": cells[col_idx],
-                                "room": "-",
-                            }
-                        )
-        else:
-            # Satırlar doğrudan [Gün, Saat, Ders, Derslik] veya benzeri ise
-            for row in rows:
-                cells = [clean_cell(c.get_text()) for c in row.find_all(["th", "td"])]
-                if len(cells) >= 3:
-                    day_val = next((d for d in DAYS if d.lower() in cells[0].lower()), cells[0])
-                    entries.append(
-                        {
-                            "day": day_val,
-                            "time": cells[1] if len(cells) > 1 else "-",
-                            "course": cells[2] if len(cells) > 2 else "-",
-                            "room": cells[3] if len(cells) > 3 else "-",
-                        }
-                    )
-
-    return entries
+def to_csv_url(pubhtml_url: str) -> str:
+    """Google Sheets pubhtml linkini doğrudan CSV indirme linkine çevirir."""
+    parsed = urlparse(pubhtml_url)
+    path = parsed.path.replace("/pubhtml", "/pub")
+    qs = parse_qs(parsed.query)
+    qs["output"] = ["csv"]
+    new_query = urlencode(qs, doseq=True)
+    return urlunparse(parsed._replace(path=path, query=new_query))
 
 
-def find_schedule_files(html: str, base_url: str) -> list[str]:
+def find_google_sheet_links(html: str) -> list[str]:
     soup = BeautifulSoup(html, "html.parser")
     links: list[str] = []
     for a in soup.find_all("a", href=True):
         href = a["href"].strip()
-        label = clean_cell(a.get_text()).lower()
-        full_url = urljoin(base_url, href)
-        if re.search(r"\.(pdf|xlsx?|docx?)(\?.*)?$", href, re.IGNORECASE) or any(
-            k in label for k in ["ders programı", "ders programi", "haftalık", "haftalik"]
-        ):
-            if full_url not in links:
-                links.append(full_url)
+        if "docs.google.com/spreadsheets" in href and href not in links:
+            links.append(href)
     return links
+
+
+def parse_csv_schedule(csv_text: str) -> list[dict[str, str]]:
+    """CSV tablosundan gün, saat, ders ve derslik bilgilerini çıkarır."""
+    reader = list(csv.reader(io.StringIO(csv_text)))
+    if not reader:
+        return []
+
+    entries: list[dict[str, str]] = []
+    current_day = ""
+
+    # İlk olarak sütun başlıklarında gün adı var mı bak (Yatay tablo)
+    header_idx = -1
+    day_cols: dict[int, str] = {}
+    for i, row in enumerate(reader[:10]):
+        found = {}
+        for col_idx, cell in enumerate(row):
+            c = clean_cell(cell).lower()
+            for day in DAYS:
+                if day.lower() in c:
+                    found[col_idx] = day
+        if len(found) >= 3:
+            header_idx = i
+            day_cols = found
+            break
+
+    if header_idx != -1 and day_cols:
+        for row in reader[header_idx + 1 :]:
+            if not row:
+                continue
+            time_slot = clean_cell(row[0]) if len(row) > 0 else ""
+            if not time_slot:
+                continue
+            for col_idx, day_name in day_cols.items():
+                if col_idx < len(row):
+                    course_raw = clean_cell(row[col_idx])
+                    if course_raw and course_raw != "-":
+                        entries.append(
+                            {
+                                "day": day_name,
+                                "time": time_slot,
+                                "course": course_raw,
+                                "room": "-",
+                            }
+                        )
+        return entries
+
+    # Dikey tablo yapısı (Gün solda, saat ve ders sağda)
+    for row in reader:
+        cleaned = [clean_cell(c) for c in row]
+        if not any(cleaned):
+            continue
+
+        row_day = next((d for c in cleaned[:2] for d in DAYS if d.lower() in c.lower()), None)
+        if row_day:
+            current_day = row_day
+
+        if not current_day:
+            continue
+
+        # Saat formatı (örn: 08:30 - 09:15 veya 09.00) içeren hücreyi bul
+        time_idx = next(
+            (idx for idx, c in enumerate(cleaned) if re.search(r"\d{1,2}[:.]\d{2}", c)),
+            -1,
+        )
+        if time_idx != -1:
+            time_val = cleaned[time_idx]
+            rest = [c for idx, c in enumerate(cleaned) if idx > time_idx and c]
+            if rest:
+                entries.append(
+                    {
+                        "day": current_day,
+                        "time": time_val,
+                        "course": rest[0],
+                        "room": rest[1] if len(rest) > 1 else "-",
+                    }
+                )
+
+    return entries
 
 
 def update_site_data(json_path: Path, entries: list[dict[str, str]], source_url: str) -> None:
@@ -112,13 +156,8 @@ def update_site_data(json_path: Path, entries: list[dict[str, str]], source_url:
 
     target["timetable"] = entries
     now_str = datetime.now().strftime("%d.%m.%Y %H:%M")
-    if entries:
-        target["note"] = f"Kaynak: {source_url} (Son güncelleme: {now_str})"
-    else:
-        target["note"] = (
-            f"Sayfada doğrudan HTML tablo bulunamadı; bağlantıları kontrol edin "
-            f"({source_url} — {now_str})."
-        )
+    target["note"] = f"Kaynak: ÇOMÜ Fizik Google Sheets (Son güncelleme: {now_str})"
+    target["timetable_url"] = source_url
 
     data["updated_at"] = datetime.now().isoformat(timespec="seconds")
 
@@ -127,22 +166,30 @@ def update_site_data(json_path: Path, entries: list[dict[str, str]], source_url:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="ÇOMÜ Fizik ders programını site_data.json dosyasına aktarır.")
-    parser.add_argument("--url", default=DEFAULT_URL, help="Hedef sayfa URL'si")
-    parser.add_argument("--json", default="site_data.json", help="Güncellenecek JSON dosyası")
-    args = parser.parse_args()
+    try:
+        html = fetch_text(DEFAULT_URL)
+        sheet_links = find_google_sheet_links(html)
+    except Exception as exc:
+        print(f"Ana sayfa okunamadı ({exc}), kayıtlı Google Sheets linkleri kullanılacak.")
+        sheet_links = []
 
-    html = fetch_html(args.url)
-    entries = parse_html_tables(html)
-    file_links = find_schedule_files(html, args.url)
+    if not sheet_links:
+        sheet_links = FALLBACK_SHEET_URLS
 
-    update_site_data(Path(args.json), entries, args.url)
+    all_entries: list[dict[str, str]] = []
+    for link in sheet_links:
+        csv_url = to_csv_url(link)
+        print(f"Okunuyor: {csv_url}")
+        try:
+            csv_text = fetch_text(csv_url)
+            parsed = parse_csv_schedule(csv_text)
+            print(f"  -> {len(parsed)} ders satırı bulundu.")
+            all_entries.extend(parsed)
+        except Exception as exc:
+            print(f"  -> Hata: {exc}")
 
-    print(f"İşlem tamamlandı. Eklenen ders kaydı sayısı: {len(entries)}")
-    if file_links:
-        print("Sayfada bulunan dosya/program bağlantıları:")
-        for link in file_links:
-            print(f"  - {link}")
+    update_site_data(Path("site_data.json"), all_entries, sheet_links[0])
+    print(f"\nİşlem tamamlandı! Toplam eklenen ders kaydı: {len(all_entries)}")
 
 
 if __name__ == "__main__":
