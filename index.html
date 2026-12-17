@@ -3,137 +3,322 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3B Bina İçi Oda Bulucu</title>
+  <title>3B Kampüs & Bina İçi Rehber</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { overflow: hidden; background: #0f172a; color: #f8fafc; }
-    #canvas-container { width: 100vw; height: 100vh; display: block; }
+    :root {
+      --bg-glass: rgba(255, 255, 255, 0.92);
+      --border-glass: rgba(15, 23, 42, 0.1);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --blue: #2563eb;
+      --blue-soft: #dbeafe;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+    }
 
-    /* Üst Arama Paneli */
-    .search-wrapper {
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body { overflow: hidden; background: #e8eef5; color: var(--text-main); }
+    #canvas-container { width: 100vw; height: 100vh; display: block; cursor: grab; }
+    #canvas-container:active { cursor: grabbing; }
+
+    /* Üst Arama ve Kategori Alanı */
+    .top-ui {
       position: fixed;
-      top: 16px;
+      top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(92vw, 440px);
-      z-index: 20;
+      width: min(94vw, 460px);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
+
     .search-box {
       display: flex;
       align-items: center;
-      background: rgba(15, 23, 42, 0.92);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 14px;
-      padding: 10px 14px;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+      gap: 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 11px 14px;
+      box-shadow: var(--shadow);
     }
+    .search-icon { color: var(--text-muted); flex-shrink: 0; }
     .search-box input {
       width: 100%;
       background: transparent;
       border: none;
       outline: none;
-      color: #fff;
+      color: var(--text-main);
       font-size: 15px;
+      font-weight: 500;
     }
-    .search-box input::placeholder { color: #94a3b8; }
+    .search-box input::placeholder { color: #94a3b8; font-weight: 400; }
     .clear-btn {
-      background: none;
+      background: #f1f5f9;
       border: none;
-      color: #94a3b8;
-      font-size: 18px;
+      color: #475569;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
       cursor: pointer;
       display: none;
-      padding-left: 8px;
-    }
-
-    /* Arama Sonuç Listesi */
-    .results-list {
-      margin-top: 8px;
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      border-radius: 12px;
-      max-height: 260px;
-      overflow-y: auto;
-      display: none;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-    }
-    .result-item {
-      padding: 12px 14px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
-      cursor: pointer;
-      transition: background 0.15s;
-    }
-    .result-item:last-child { border-bottom: none; }
-    .result-item:hover, .result-item:active { background: rgba(56, 189, 248, 0.18); }
-    .result-name { font-weight: 600; font-size: 14px; color: #f8fafc; }
-    .result-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-
-    /* Alt Bilgi Kartı */
-    .info-card {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(92vw, 440px);
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(10px);
-      border: 1px solid #38bdf8;
-      border-radius: 14px;
-      padding: 14px 16px;
-      display: none;
-      justify-content: space-between;
       align-items: center;
-      z-index: 20;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      justify-content: center;
+      flex-shrink: 0;
     }
-    .info-card h3 { font-size: 16px; color: #38bdf8; margin-bottom: 2px; }
-    .info-card p { font-size: 13px; color: #cbd5e1; }
-    .reset-btn {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #475569;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 12px;
+
+    /* Hızlı Kategori Çipleri */
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 2px;
+    }
+    .chips-row::-webkit-scrollbar { display: none; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border-glass);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
       cursor: pointer;
       white-space: nowrap;
-      margin-left: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      transition: all 0.18s ease;
+    }
+    .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .chip.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+
+    /* Arama Sonuçları */
+    .results-list {
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      max-height: 290px;
+      overflow-y: auto;
+      display: none;
+      box-shadow: var(--shadow);
+    }
+    .result-item {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      transition: background 0.12s;
+    }
+    .result-item:last-child { border-bottom: none; }
+    .result-item:hover, .result-item:active { background: #f8fafc; }
+    .result-title { font-weight: 600; font-size: 14px; color: var(--text-main); }
+    .result-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .badge.akademik { background: var(--red-soft); color: var(--red); }
+    .badge.derslik { background: var(--blue-soft); color: var(--blue); }
+    .badge.spor { background: var(--green-soft); color: var(--green); }
+    .badge.sosyal { background: var(--amber-soft); color: var(--amber); }
+
+    /* Sağ Dikey Kat Seçici */
+    .floor-panel {
+      position: fixed;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-glass);
+      border-radius: 16px;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      z-index: 25;
+      box-shadow: var(--shadow);
+    }
+    .floor-label-hdr {
+      font-size: 9.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 3px 0 2px;
+    }
+    .floor-btn {
+      width: 44px;
+      height: 40px;
+      border: none;
+      background: transparent;
+      border-radius: 11px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .floor-btn:hover { background: #f1f5f9; }
+    .floor-btn.active {
+      background: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
     }
 
-    /* 3B Sahne Üzerindeki Oda Etiketleri */
-    .room-label {
-      background: rgba(15, 23, 42, 0.85);
-      color: #e2e8f0;
-      padding: 4px 8px;
-      border-radius: 6px;
-      font-size: 11px;
+    /* Sol Alt Mini Lejant (Masaüstü / Geniş Ekran) */
+    .legend-card {
+      position: fixed;
+      left: 14px;
+      bottom: 16px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 10px 12px;
+      z-index: 20;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
       font-weight: 600;
-      border: 1px solid rgba(148, 163, 184, 0.35);
+      color: #334155;
+    }
+    .legend-row { display: flex; align-items: center; gap: 7px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
+    @media (max-width: 640px) {
+      .legend-card { display: none; }
+    }
+
+    /* Alt Seçili Oda Detay Kartı */
+    .info-card {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 460px);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      padding: 15px 16px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 30;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+    }
+    .info-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .info-card h3 { font-size: 16px; font-weight: 700; color: var(--text-main); margin-top: 4px; }
+    .info-card .sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .route-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      color: #334155;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .info-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-primary, .btn-secondary {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+    }
+    .btn-primary { background: #0f172a; color: #fff; }
+    .btn-secondary { background: #f1f5f9; color: #334155; }
+
+    /* 3B Sahne Etiketleri */
+    .block-label {
+      padding: 5px 10px;
+      border-radius: 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+      pointer-events: none;
+      white-space: nowrap;
+      border: 1.5px solid rgba(255,255,255,0.65);
+    }
+    .block-label.akademik { background: rgba(220, 38, 38, 0.92); }
+    .block-label.derslik { background: rgba(37, 99, 235, 0.92); }
+    .block-label.spor { background: rgba(5, 150, 105, 0.92); }
+    .block-label.sosyal { background: rgba(217, 119, 6, 0.92); }
+
+    .room-label {
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
       pointer-events: none;
       white-space: nowrap;
       text-align: center;
-      transition: all 0.2s;
     }
     .room-label.active {
-      background: #0284c7;
+      background: #0f172a;
       color: #ffffff;
-      border-color: #7dd3fc;
-      font-size: 13px;
+      border: 2px solid #38bdf8;
+      font-size: 12.5px;
       padding: 6px 10px;
-      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.6);
+      border-radius: 10px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
+      z-index: 99;
     }
     .entrance-label {
-      background: #16a34a;
+      background: #0f172a;
       color: #fff;
-      padding: 4px 8px;
-      border-radius: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
+      border: 2px solid #38bdf8;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      white-space: nowrap;
     }
   </style>
 
-  <!-- Three.js CDN Import Map -->
   <script type="importmap">
     {
       "imports": {
@@ -145,22 +330,57 @@
 </head>
 <body>
 
-  <!-- Arama Arayüzü -->
-  <div class="search-wrapper">
+  <!-- Üst Arama ve Filtreler -->
+  <div class="top-ui">
     <div class="search-box">
-      <input type="text" id="searchInput" placeholder="İsim, unvan veya oda no ara (örn: Ahmet, 102)..." autocomplete="off" />
+      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="searchInput" placeholder="Hoca adı, derslik veya birim ara..." autocomplete="off" />
       <button class="clear-btn" id="clearBtn" title="Temizle">✕</button>
     </div>
+
+    <div class="chips-row" id="chipsRow">
+      <button class="chip active" data-filter="all">Tümü</button>
+      <button class="chip" data-filter="akademik"><span class="dot" style="background:#dc2626"></span>Hocalar (Kırmızı)</button>
+      <button class="chip" data-filter="derslik"><span class="dot" style="background:#2563eb"></span>Derslikler (Mavi)</button>
+      <button class="chip" data-filter="spor"><span class="dot" style="background:#059669"></span>Spor Salonu (Yeşil)</button>
+      <button class="chip" data-filter="sosyal"><span class="dot" style="background:#d97706"></span>Mola Cafe</button>
+    </div>
+
     <div class="results-list" id="resultsList"></div>
   </div>
 
-  <!-- Seçili Oda Bilgi Kartı -->
+  <!-- Sağ Kat Seçici -->
+  <div class="floor-panel">
+    <div class="floor-label-hdr">Kat</div>
+    <button class="floor-btn active" data-floor="all">Tümü</button>
+    <button class="floor-btn" data-floor="3">3</button>
+    <button class="floor-btn" data-floor="2">2</button>
+    <button class="floor-btn" data-floor="1">1</button>
+  </div>
+
+  <!-- Sol Alt Lejant -->
+  <div class="legend-card">
+    <div class="legend-row"><span class="legend-swatch" style="background:#dc2626"></span>Kırmızı: Hocaların Odaları (3 Kat)</div>
+    <div class="legend-row"><span class="legend-swatch" style="background:#2563eb"></span>Mavi: Derslikler (3 Kat)</div>
+    <div class="legend-row"><span class="legend-swatch" style="background:#059669"></span>Yeşil: Spor Salonu</div>
+  </div>
+
+  <!-- Alt Detay ve Yönlendirme Kartı -->
   <div class="info-card" id="infoCard">
-    <div>
-      <h3 id="cardPerson">-</h3>
-      <p id="cardRoom">-</p>
+    <div class="info-top">
+      <div>
+        <span class="badge" id="cardBadge">-</span>
+        <h3 id="cardTitle">-</h3>
+        <div class="sub" id="cardSub">-</div>
+      </div>
     </div>
-    <button class="reset-btn" id="resetViewBtn">Genel Görünüm</button>
+    <div class="route-box" id="cardRoute">🧭 -</div>
+    <div class="info-actions">
+      <button class="btn-secondary" id="resetViewBtn">Genel Görünüm</button>
+      <button class="btn-primary" id="focusRoomBtn">Odaya Yakınlaş</button>
+    </div>
   </div>
 
   <div id="canvas-container"></div>
@@ -169,35 +389,95 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
-    // Blender'dan .glb yükleyeceğin zaman alttaki satırı açabilirsin:
-    // import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
-    // 1. KİŞİ VE ODA VERİTABANI (İleride odalar.json dosyasından çekilebilir)
-    const odalarVerisi = [
-      { id: "Oda_101", odaNo: "101", kisi: "Prof. Dr. Ahmet Yılmaz", birim: "Bölüm Başkanlığı", x: -6, z: -4.5 },
-      { id: "Oda_102", odaNo: "102", kisi: "Doç. Dr. Zeynep Kaya", birim: "Kuantum Optiği Lab.", x: 0, z: -4.5 },
-      { id: "Oda_103", odaNo: "103", kisi: "Dr. Öğr. Üyesi Mert Demir", birim: "Hesaplamalı Fizik", x: 6, z: -4.5 },
-      { id: "Oda_104", odaNo: "104", kisi: "Arş. Gör. Elif Şahin", birim: "Öğrenci İşleri & Danışmanlık", x: -6, z: 4.5 },
-      { id: "Oda_105", odaNo: "105", kisi: "Öğr. Gör. Caner Öztürk", birim: "Elektronik Atölyesi", x: 0, z: 4.5 },
-      { id: "Oda_106", odaNo: "106", kisi: "Sekreterlik / Evrak", birim: "İdari Birim", x: 6, z: 4.5 }
+    /* =========================================================================
+       1. BİNA & ODA VERİTABANI (Yarın krokiye göre burayı kolayca güncelleyeceğiz)
+       Bloklar:
+       - 'akademik' : Sol kanat (Kırmızı) - x merkezi: -12.5 (Koridor x = -12.5)
+       - 'derslik'  : Orta kanat (Mavi)   - x merkezi: +1.5  (Koridor x = +1.5)
+       - 'spor'     : Sağ bina (Yeşil)    - x merkezi: +17.5
+       - 'sosyal'   : Arka avlu (Mola Cafe)
+    ========================================================================= */
+    const FLOOR_HEIGHT = 3.4;
+
+    const ODALAR = [
+      // --- 1. KAT: AKADEMİK BLOK (KIRMIZI) ---
+      { id: "A-101", odaNo: "A-101", kat: 1, blok: "akademik", baslik: "Bölüm Sekreterliği", altBaslik: "İdari & Öğrenci Evrak İşleri", x: -15.3, z: 7.2, w: 3.6, d: 4.4, tarif: "Ana girişten sola (Kırmızı Blok) dönün, koridorun sol başında." },
+      { id: "A-102", odaNo: "A-102", kat: 1, blok: "akademik", baslik: "Arş. Gör. Elif Şahin", altBaslik: "Akademik Danışmanlık", x: -15.3, z: 2.0, w: 3.6, d: 4.4, tarif: "1. Kat Kırmızı Blok koridorunun sol tarafında 2. oda." },
+      { id: "A-103", odaNo: "A-103", kat: 1, blok: "akademik", baslik: "Dr. Öğr. Üyesi Mert Demir", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -3.2, w: 3.6, d: 4.4, tarif: "1. Kat Kırmızı Blok koridorunun sol ortasında." },
+      { id: "A-104", odaNo: "A-104", kat: 1, blok: "akademik", baslik: "Doç. Dr. Zeynep Kaya", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -8.2, w: 3.6, d: 4.2, tarif: "1. Kat Kırmızı Blok koridorunun arka sol köşesinde." },
+      { id: "A-105", odaNo: "A-105", kat: 1, blok: "akademik", baslik: "Öğr. Gör. Caner Öztürk", altBaslik: "Uygulama & Proje Odası", x: -10.1, z: 6.8, w: 3.1, d: 5.0, tarif: "1. Kat Kırmızı Blok koridorunun sağ tarafında." },
+      { id: "A-106", odaNo: "A-106", kat: 1, blok: "akademik", baslik: "Toplantı Salonu", altBaslik: "Akademik Kurul Odası", x: -10.1, z: -7.5, w: 3.1, d: 5.4, tarif: "1. Kat Kırmızı Blok arka sağ kanatta." },
+
+      // --- 2. KAT: AKADEMİK BLOK (KIRMIZI) ---
+      { id: "A-201", odaNo: "A-201", kat: 2, blok: "akademik", baslik: "Prof. Dr. Ahmet Yılmaz", altBaslik: "Bölüm Başkanı", x: -15.3, z: 7.2, w: 3.6, d: 4.4, tarif: "Merdivenle 2. kata çıkın, Kırmızı Blok sol başındaki oda." },
+      { id: "A-202", odaNo: "A-202", kat: 2, blok: "akademik", baslik: "Prof. Dr. Selin Arslan", altBaslik: "Ana Bilim Dalı Başkanı", x: -15.3, z: 2.0, w: 3.6, d: 4.4, tarif: "2. Kat Kırmızı Blok sol koridorda 2. kapı." },
+      { id: "A-203", odaNo: "A-203", kat: 2, blok: "akademik", baslik: "Doç. Dr. Burak Aydın", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -3.2, w: 3.6, d: 4.4, tarif: "2. Kat Kırmızı Blok sol koridorda 3. kapı." },
+      { id: "A-204", odaNo: "A-204", kat: 2, blok: "akademik", baslik: "Dr. Öğr. Üyesi Deniz Koç", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -8.2, w: 3.6, d: 4.2, tarif: "2. Kat Kırmızı Blok arka sol köşede." },
+      { id: "A-205", odaNo: "A-205", kat: 2, blok: "akademik", baslik: "Dr. Öğr. Üyesi Emre Çelik", altBaslik: "Öğretim Üyesi Odası", x: -10.1, z: 6.8, w: 3.1, d: 5.0, tarif: "2. Kat Kırmızı Blok ön sağ tarafta." },
+      { id: "A-206", odaNo: "A-206", kat: 2, blok: "akademik", baslik: "Arş. Gör. Odası 2", altBaslik: "Araştırma Görevlileri", x: -10.1, z: -7.5, w: 3.1, d: 5.4, tarif: "2. Kat Kırmızı Blok arka sağ tarafta." },
+
+      // --- 3. KAT: AKADEMİK BLOK (KIRMIZI) ---
+      { id: "A-301", odaNo: "A-301", kat: 3, blok: "akademik", baslik: "Dekanlık / Üst Yönetim", altBaslik: "Fakülte Yönetimi", x: -15.3, z: 7.2, w: 3.6, d: 4.4, tarif: "Merdivenle 3. kata çıkın, Kırmızı Blok ön sol tarafta." },
+      { id: "A-302", odaNo: "A-302", kat: 3, blok: "akademik", baslik: "Prof. Dr. Hakan Yıldız", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: 2.0, w: 3.6, d: 4.4, tarif: "3. Kat Kırmızı Blok sol koridorda 2. oda." },
+      { id: "A-303", odaNo: "A-303", kat: 3, blok: "akademik", baslik: "Doç. Dr. Melis Güneş", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -3.2, w: 3.6, d: 4.4, tarif: "3. Kat Kırmızı Blok sol koridorda 3. oda." },
+      { id: "A-304", odaNo: "A-304", kat: 3, blok: "akademik", baslik: "Lisansüstü Çalışma Odası", altBaslik: "Yüksek Lisans & Doktora", x: -15.3, z: -8.2, w: 3.6, d: 4.2, tarif: "3. Kat Kırmızı Blok arka sol köşede." },
+      { id: "A-305", odaNo: "A-305", kat: 3, blok: "akademik", baslik: "Seminer Odası", altBaslik: "Sunum & Tez Savunma", x: -10.1, z: 6.8, w: 3.1, d: 5.0, tarif: "3. Kat Kırmızı Blok ön sağ tarafta." },
+      { id: "A-306", odaNo: "A-306", kat: 3, blok: "akademik", baslik: "Arşiv & Proje Ofisi", altBaslik: "Bölüm Arşivi", x: -10.1, z: -7.5, w: 3.1, d: 5.4, tarif: "3. Kat Kırmızı Blok arka sağ tarafta." },
+
+      // --- 1. KAT: DERSLİK BLOĞU (MAVİ) ---
+      { id: "D-101", odaNo: "D-101", kat: 1, blok: "derslik", baslik: "Amfi 1 (D-101)", altBaslik: "120 Kişilik Büyük Derslik", x: 4.4, z: 6.0, w: 4.0, d: 7.4, tarif: "Ana girişten sağdaki Mavi Bloğa girin, koridorun sağ başında." },
+      { id: "D-102", odaNo: "D-102", kat: 1, blok: "derslik", baslik: "Derslik D-102", altBaslik: "60 Kişilik Derslik", x: 4.4, z: -2.0, w: 4.0, d: 6.2, tarif: "1. Kat Mavi Blok koridorunun sağ ortasında." },
+      { id: "D-103", odaNo: "D-103", kat: 1, blok: "derslik", baslik: "Derslik D-103", altBaslik: "50 Kişilik Derslik", x: 4.4, z: -8.0, w: 4.0, d: 4.6, tarif: "1. Kat Mavi Blok koridorunun arka sağında." },
+      { id: "D-104", odaNo: "D-104", kat: 1, blok: "derslik", baslik: "Temel Laboratuvar 1", altBaslik: "Uygulama Laboratuvarı", x: -1.4, z: 6.5, w: 3.6, d: 6.6, tarif: "1. Kat Mavi Blok ön sol tarafta." },
+      { id: "D-105", odaNo: "D-105", kat: 1, blok: "derslik", baslik: "Bilgisayar Lab 1", altBaslik: "40 Bilgisayarlı Laboratuvar", x: -1.4, z: -7.0, w: 3.6, d: 6.2, tarif: "1. Kat Mavi Blok arka sol tarafta." },
+
+      // --- 2. KAT: DERSLİK BLOĞU (MAVİ) ---
+      { id: "D-201", odaNo: "D-201", kat: 2, blok: "derslik", baslik: "Amfi 2 (D-201)", altBaslik: "100 Kişilik Amfi", x: 4.4, z: 6.0, w: 4.0, d: 7.4, tarif: "Merdivenle 2. kata çıkın, Mavi Blok sağ ön tarafta." },
+      { id: "D-202", odaNo: "D-202", kat: 2, blok: "derslik", baslik: "Derslik D-202", altBaslik: "60 Kişilik Derslik", x: 4.4, z: -2.0, w: 4.0, d: 6.2, tarif: "2. Kat Mavi Blok sağ orta kısımda." },
+      { id: "D-203", odaNo: "D-203", kat: 2, blok: "derslik", baslik: "Derslik D-203", altBaslik: "50 Kişilik Derslik", x: 4.4, z: -8.0, w: 4.0, d: 4.6, tarif: "2. Kat Mavi Blok arka sağ tarafta." },
+      { id: "D-204", odaNo: "D-204", kat: 2, blok: "derslik", baslik: "Derslik D-204", altBaslik: "45 Kişilik Derslik", x: -1.4, z: 6.5, w: 3.6, d: 6.6, tarif: "2. Kat Mavi Blok ön sol tarafta." },
+      { id: "D-205", odaNo: "D-205", kat: 2, blok: "derslik", baslik: "Elektronik & Optik Lab", altBaslik: "Araştırma Laboratuvarı", x: -1.4, z: -7.0, w: 3.6, d: 6.2, tarif: "2. Kat Mavi Blok arka sol tarafta." },
+
+      // --- 3. KAT: DERSLİK BLOĞU (MAVİ) ---
+      { id: "D-301", odaNo: "D-301", kat: 3, blok: "derslik", baslik: "Derslik D-301", altBaslik: "80 Kişilik Büyük Derslik", x: 4.4, z: 6.0, w: 4.0, d: 7.4, tarif: "Merdivenle 3. kata çıkın, Mavi Blok ön sağ tarafta." },
+      { id: "D-302", odaNo: "D-302", kat: 3, blok: "derslik", baslik: "Derslik D-302", altBaslik: "60 Kişilik Derslik", x: 4.4, z: -2.0, w: 4.0, d: 6.2, tarif: "3. Kat Mavi Blok sağ ortada." },
+      { id: "D-303", odaNo: "D-303", kat: 3, blok: "derslik", baslik: "Derslik D-303", altBaslik: "50 Kişilik Derslik", x: 4.4, z: -8.0, w: 4.0, d: 4.6, tarif: "3. Kat Mavi Blok arka sağda." },
+      { id: "D-304", odaNo: "D-304", kat: 3, blok: "derslik", baslik: "Çizim & Proje Salonu", altBaslik: "Çalışma Atölyesi", x: -1.4, z: 6.5, w: 3.6, d: 6.6, tarif: "3. Kat Mavi Blok ön sol tarafta." },
+      { id: "D-305", odaNo: "D-305", kat: 3, blok: "derslik", baslik: "Konferans & Sunum Salonu", altBaslik: "Çok Amaçlı Salon", x: -1.4, z: -7.0, w: 3.6, d: 6.2, tarif: "3. Kat Mavi Blok arka sol tarafta." },
+
+      // --- SPOR SALONU (YEŞİL) & SOSYAL ALAN ---
+      { id: "SPOR-1", odaNo: "SPOR", kat: 1, blok: "spor", baslik: "Naim Süleymanoğlu Spor Salonu", altBaslik: "Ana Basketbol / Voleybol Sahası & Tribün", x: 17.5, z: 0, w: 14.5, d: 18.5, tarif: "Ana binadan çıkıp sağ yaya yolunu takip edin, doğrudan Spor Salonu girişine ulaşılır." },
+      { id: "CAFE-1", odaNo: "CAFE", kat: 1, blok: "sosyal", baslik: "Mola Cafe & Kantin", altBaslik: "Yiyecek, İçecek ve Dinlenme Alanı", x: -6.0, z: -6.6, w: 4.4, d: 3.8, tarif: "Ana girişten orta köprü holünü geçip doğrudan arka bahçe tarafına çıkın." }
     ];
 
-    // 2. SAHNE, KAMERA VE RENDERER KURULUMU
+    const BLOK_META = {
+      akademik: { ad: "Akademik Blok (Kırmızı)", renk: 0xef4444, acikRenk: 0xfca5a5, kenar: 0x991b1b, vurgu: 0xfacc15 },
+      derslik:  { ad: "Derslik Bloğu (Mavi)",    renk: 0x3b82f6, acikRenk: 0x93c5fd, kenar: 0x1e40af, vurgu: 0xfacc15 },
+      spor:     { ad: "Spor Salonu (Yeşil)",     renk: 0x10b981, acikRenk: 0x6ee7b7, kenar: 0x065f46, vurgu: 0xfacc15 },
+      sosyal:   { ad: "Sosyal Alan",             renk: 0xf59e0b, acikRenk: 0xfde68a, kenar: 0x92400e, vurgu: 0xfacc15 }
+    };
+
+    /* =========================================================================
+       2. THREE.JS SAHNE, IŞIK VE KAMERA KURULUMU
+    ========================================================================= */
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0f172a);
+    scene.background = new THREE.Color(0xe8eef5);
+    scene.fog = new THREE.Fog(0xe8eef5, 65, 145);
 
-    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
-    const defaultCamPos = new THREE.Vector3(0, 18, 18);
-    const defaultTarget = new THREE.Vector3(0, 0, 0);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 300);
+    const defaultCamPos = new THREE.Vector3(4, 34, 42);
+    const defaultTarget = new THREE.Vector3(2, 2, 0);
     camera.position.copy(defaultCamPos);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
 
-    // 3B Üzerine HTML Etiket Basan Renderer
     const labelRenderer = new CSS2DRenderer();
     labelRenderer.setSize(window.innerWidth, window.innerHeight);
     labelRenderer.domElement.style.position = 'absolute';
@@ -205,174 +485,595 @@
     labelRenderer.domElement.style.pointerEvents = 'none';
     container.appendChild(labelRenderer.domElement);
 
-    // Kamera Kontrolleri (Dokunmatik ve Fare Desteği)
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.06;
-    controls.maxPolarAngle = Math.PI / 2.1; // Yerin altına inmesini engeller
-    controls.minDistance = 5;
-    controls.maxDistance = 40;
+    controls.dampingFactor = 0.07;
+    controls.maxPolarAngle = Math.PI / 2.15;
+    controls.minDistance = 8;
+    controls.maxDistance = 85;
+    controls.target.copy(defaultTarget);
 
-    // Işıklandırma
-    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
-    dirLight.position.set(10, 20, 10);
-    scene.add(dirLight);
+    // Doğal Mimari Stüdyo Aydınlatması
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.1);
+    hemiLight.position.set(0, 40, 0);
+    scene.add(hemiLight);
 
-    // 3. ÖRNEK 3B KAT PLANI OLUŞTURMA (Blender .glb gelene kadar temsilî yapı)
-    // Zemin ve Koridor
-    const floorMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(20, 0.3, 14),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b })
-    );
-    floorMesh.position.y = -0.15;
-    scene.add(floorMesh);
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
+    sunLight.position.set(28, 48, 30);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 10;
+    sunLight.shadow.camera.far = 130;
+    const d = 40;
+    sunLight.shadow.camera.left = -d;
+    sunLight.shadow.camera.right = d;
+    sunLight.shadow.camera.top = d;
+    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
 
-    const corridorMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(19, 0.32, 3),
-      new THREE.MeshStandardMaterial({ color: 0x334155 })
-    );
-    corridorMesh.position.y = -0.14;
-    scene.add(corridorMesh);
+    /* =========================================================================
+       3. ÇEVRE, YOLLAR, AĞAÇLAR VE ANA GİRİŞ (Fotoğraftaki Yerleşim)
+    ========================================================================= */
+    function buildEnvironment() {
+      // Geniş Kampüs Zemini
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(200, 200),
+        new THREE.MeshStandardMaterial({ color: 0xdce5ef, roughness: 0.95 })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = -0.08;
+      ground.receiveShadow = true;
+      scene.add(ground);
 
-    // QR Giriş Noktası İşaretçisi
-    const entranceMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(1.2, 0.4, 1.2),
-      new THREE.MeshStandardMaterial({ color: 0x16a34a })
-    );
-    entranceMesh.position.set(-9, 0.2, 0);
-    scene.add(entranceMesh);
+      // Yeşil Çim Alanları (Arka & Sağ kısım)
+      const grassMat = new THREE.MeshStandardMaterial({ color: 0xbbe0c5, roughness: 0.9 });
+      const backGrass = new THREE.Mesh(new THREE.BoxGeometry(62, 0.08, 16), grassMat);
+      backGrass.position.set(4, -0.03, -20);
+      backGrass.receiveShadow = true;
+      scene.add(backGrass);
 
-    const entDiv = document.createElement('div');
-    entDiv.className = 'entrance-label';
-    entDiv.textContent = '📍 Giriş (Buradasınız)';
-    const entLabel = new CSS2DObject(entDiv);
-    entLabel.position.set(0, 0.8, 0);
-    entranceMesh.add(entLabel);
+      // Ön Kampüs Yolu (Fotoğraftaki ana cadde)
+      const road = new THREE.Mesh(
+        new THREE.BoxGeometry(80, 0.08, 5.5),
+        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
+      );
+      road.position.set(4, -0.03, 17.5);
+      road.receiveShadow = true;
+      scene.add(road);
 
-    // Odaları Oluştur ve Haritala
-    const roomMeshes = {};
-    const roomLabels = {};
-    const clickableObjects = [];
+      // Yaya Kaldırımı ve Avlu Betonu
+      const plaza = new THREE.Mesh(
+        new THREE.BoxGeometry(56, 0.1, 29),
+        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
+      );
+      plaza.position.set(4, -0.02, 1.5);
+      plaza.receiveShadow = true;
+      scene.add(plaza);
 
-    const defaultRoomColor = 0x475569;
-    const highlightRoomColor = 0x0284c7;
+      // Dekoratif Minimal Ağaçlar (Fotoğraftaki mavi blok önündeki ağaç sırası)
+      const treePositions = [
+        [-9.5, 13.4], [-6.8, 13.4], [-3.2, 13.4], [0.2, 13.4], [3.5, 13.4],
+        [-21, 7], [-21, -2], [-21, -9], [28, 12], [28, -9]
+      ];
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x785a46 });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x4d9a6a, roughness: 0.8 });
 
-    odalarVerisi.forEach((oda) => {
-      const geo = new THREE.BoxGeometry(5.2, 1.6, 4.6);
-      const mat = new THREE.MeshStandardMaterial({
-        color: defaultRoomColor,
-        roughness: 0.5
+      treePositions.forEach(([tx, tz]) => {
+        const tree = new THREE.Group();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.3, 8), trunkMat);
+        trunk.position.y = 0.65;
+        trunk.castShadow = true;
+        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), leafMat);
+        crown.position.y = 2.0;
+        crown.castShadow = true;
+        tree.add(trunk, crown);
+        tree.position.set(tx, 0, tz);
+        scene.add(tree);
       });
-      const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(oda.x, 0.8, oda.z);
-      mesh.userData = oda; // Tıklama için oda verisini içine göm
 
-      // Oda kenar çizgileri (daha net görünüm için)
-      const edges = new THREE.EdgesGeometry(geo);
-      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
-      mesh.add(line);
+      // Ana Giriş Noktası (QR Konumu)
+      const entrancePin = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.7, 0.7, 0.22, 24),
+        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.35 })
+      );
+      entrancePin.position.set(-6.0, 0.12, 12.2);
+      scene.add(entrancePin);
 
-      // Oda Üstü Etiketi
+      const entDiv = document.createElement('div');
+      entDiv.className = 'entrance-label';
+      entDiv.textContent = '📍 Ana Giriş (Buradasınız)';
+      const entLabel = new CSS2DObject(entDiv);
+      entLabel.position.set(0, 1.4, 0);
+      entrancePin.add(entLabel);
+    }
+    buildEnvironment();
+
+    /* =========================================================================
+       4. 3 KATLI H-BİNA VE SPOR SALONU İNŞASI
+    ========================================================================= */
+    const floorGroups = { 1: new THREE.Group(), 2: new THREE.Group(), 3: new THREE.Group() };
+    const roofGroup = new THREE.Group();
+    const sporGroup = new THREE.Group();
+    const blockLabels = [];
+
+    scene.add(floorGroups[1], floorGroups[2], floorGroups[3], roofGroup, sporGroup);
+
+    function createBlockBadge(text, type, x, y, z) {
       const div = document.createElement('div');
-      div.className = 'room-label';
-      div.innerHTML = `<strong>${oda.odaNo}</strong><br>${oda.kisi.split(' ').slice(-2).join(' ')}`;
-      const label = new CSS2DObject(div);
-      label.position.set(0, 1.2, 0);
-      mesh.add(label);
+      div.className = `block-label ${type}`;
+      div.textContent = text;
+      const obj = new CSS2DObject(div);
+      obj.position.set(x, y, z);
+      scene.add(obj);
+      blockLabels.push({ obj, div });
+    }
 
-      scene.add(mesh);
-      roomMeshes[oda.id] = mesh;
-      roomLabels[oda.id] = div;
-      clickableObjects.push(mesh);
+    createBlockBadge("🔴 Akademik Blok (Hocalar • 3 Kat)", "akademik", -12.8, 12.4, 0);
+    createBlockBadge("🔵 Derslik Bloğu (3 Kat)", "derslik", 1.5, 12.4, 0);
+    createBlockBadge("🟢 Spor Salonu", "spor", 17.5, 10.6, 0);
+    createBlockBadge("☕ Mola Cafe", "sosyal", -6.0, 3.6, -6.6);
+
+    // Her Kat İçin Tabliye (Zemin) ve Koridor Yapısı
+    [1, 2, 3].forEach((kat) => {
+      const baseY = (kat - 1) * FLOOR_HEIGHT;
+      const grp = floorGroups[kat];
+
+      const slabMatRed = new THREE.MeshStandardMaterial({ color: 0xfef2f2, roughness: 0.7 });
+      const slabMatBlue = new THREE.MeshStandardMaterial({ color: 0xeff6ff, roughness: 0.7 });
+      const bridgeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
+
+      // 1) Kırmızı Kanat (Sol - Akademik) Tabliyesi + Fotoğraftaki uç çıkıntılar
+      const redMain = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.25, 22.0), slabMatRed);
+      redMain.position.set(-12.9, baseY + 0.12, 0);
+      redMain.castShadow = true; redMain.receiveShadow = true;
+      grp.add(redMain);
+
+      // Kırmızı Kanat Dış Şerit Vurgusu
+      const redTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(9.75, 0.26, 22.15),
+        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 })
+      );
+      redTrim.position.set(-12.9, baseY + 0.08, 0);
+      grp.add(redTrim);
+
+      // 2) Orta Bağlantı Köprüsü (H'nin yatay kolu)
+      const bridge = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.25, 6.2), bridgeMat);
+      bridge.position.set(-5.8, baseY + 0.12, 0);
+      bridge.castShadow = true; bridge.receiveShadow = true;
+      grp.add(bridge);
+
+      // Merdiven Çekirdeği (Katlar arası bağlantı)
+      const stairCore = new THREE.Mesh(
+        new THREE.BoxGeometry(2.4, FLOOR_HEIGHT - 0.1, 2.6),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 })
+      );
+      stairCore.position.set(-6.0, baseY + FLOOR_HEIGHT / 2, 0);
+      grp.add(stairCore);
+
+      // 3) Mavi Kanat (Orta - Derslikler) Tabliyesi
+      const blueMain = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.25, 21.4), slabMatBlue);
+      blueMain.position.set(1.5, baseY + 0.12, 0);
+      blueMain.castShadow = true; blueMain.receiveShadow = true;
+      grp.add(blueMain);
+
+      // Mavi Kanat Dış Şerit Vurgusu
+      const blueTrim = new THREE.Mesh(
+        new THREE.BoxGeometry(10.75, 0.26, 21.55),
+        new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 })
+      );
+      blueTrim.position.set(1.5, baseY + 0.08, 0);
+      grp.add(blueTrim);
     });
 
-    // 4. ODA SEÇME VE KAMERA ODAKLAMA MANTIĞI
+    // H-Bina Çatı Silueti (Sadece "Tümü" görünümünde hafif saydam görünür)
+    function buildRoofs() {
+      const roofY = 3 * FLOOR_HEIGHT + 0.2;
+      const redRoofMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, transparent: true, opacity: 0.26, roughness: 0.6 });
+      const blueRoofMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.26, roughness: 0.6 });
+
+      const r1 = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.4, 22.2), redRoofMat);
+      r1.position.set(-12.9, roofY, 0);
+      const r2 = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.4, 21.6), blueRoofMat);
+      r2.position.set(1.5, roofY, 0);
+      const rBridge = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.35, 6.2), new THREE.MeshStandardMaterial({ color: 0x475569, transparent: true, opacity: 0.25 }));
+      rBridge.position.set(-5.8, roofY, 0);
+
+      roofGroup.add(r1, r2, rBridge);
+    }
+    buildRoofs();
+
+    // Yeşil Spor Salonu (Basketbol sahası + yarı açık mimari çatı kirişleri)
+    function buildSportsHall() {
+      // Zemin Tabanı
+      const base = new THREE.Mesh(
+        new THREE.BoxGeometry(16.0, 0.3, 20.0),
+        new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.6 })
+      );
+      base.position.set(17.5, 0.15, 0);
+      base.castShadow = true; base.receiveShadow = true;
+      sporGroup.add(base);
+
+      // Parke Saha Zemini
+      const court = new THREE.Mesh(
+        new THREE.BoxGeometry(13.6, 0.08, 17.6),
+        new THREE.MeshStandardMaterial({ color: 0xe6b87d, roughness: 0.55 })
+      );
+      court.position.set(17.5, 0.32, 0);
+      court.receiveShadow = true;
+      sporGroup.add(court);
+
+      // Saha Çizgileri (Orta çizgi & çember)
+      const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+      const midLine = new THREE.Mesh(new THREE.PlaneGeometry(13.0, 0.18), lineMat);
+      midLine.rotation.x = -Math.PI / 2;
+      midLine.position.set(17.5, 0.38, 0);
+      sporGroup.add(midLine);
+
+      const centerRing = new THREE.Mesh(new THREE.RingGeometry(1.7, 1.9, 32), lineMat);
+      centerRing.rotation.x = -Math.PI / 2;
+      centerRing.position.set(17.5, 0.38, 0);
+      sporGroup.add(centerRing);
+
+      // Yarı Saydam Yeşil Salon Duvarları
+      const wallMat = new THREE.MeshStandardMaterial({
+        color: 0x10b981,
+        transparent: true,
+        opacity: 0.24,
+        roughness: 0.4
+      });
+      const wallH = 7.4;
+      const wLeft = new THREE.Mesh(new THREE.BoxGeometry(0.35, wallH, 20.0), wallMat);
+      wLeft.position.set(9.7, wallH / 2 + 0.3, 0);
+      const wRight = new THREE.Mesh(new THREE.BoxGeometry(0.35, wallH, 20.0), wallMat);
+      wRight.position.set(25.3, wallH / 2 + 0.3, 0);
+      const wBack = new THREE.Mesh(new THREE.BoxGeometry(16.0, wallH, 0.35), wallMat);
+      wBack.position.set(17.5, wallH / 2 + 0.3, -9.85);
+      sporGroup.add(wLeft, wRight, wBack);
+
+      // Çatı Kirişleri (Üstten bakıldığında içi net görünsün)
+      const trussMat = new THREE.MeshStandardMaterial({ color: 0x047857, roughness: 0.5 });
+      for (let z = -9; z <= 9; z += 3.6) {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(16.0, 0.32, 0.32), trussMat);
+        beam.position.set(17.5, wallH + 0.45, z);
+        beam.castShadow = true;
+        sporGroup.add(beam);
+      }
+    }
+    buildSportsHall();
+
+    /* =========================================================================
+       5. ODALARI OLUŞTURMA VE SAHNEYE YERLEŞTİRME
+    ========================================================================= */
+    const roomMeshes = {};
+    const roomLabels = {};
+    const clickableMeshes = [];
+
+    ODALAR.forEach((oda) => {
+      const meta = BLOK_META[oda.blok];
+      const baseY = (oda.kat - 1) * FLOOR_HEIGHT;
+      const isSpor = oda.blok === 'spor';
+      const roomHeight = isSpor ? 7.0 : 2.35;
+
+      const geo = new THREE.BoxGeometry(oda.w, roomHeight, oda.d);
+      const mat = new THREE.MeshStandardMaterial({
+        color: meta.renk,
+        roughness: 0.45,
+        metalness: 0.05,
+        transparent: true,
+        opacity: isSpor ? 0.05 : 0.88
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(oda.x, baseY + roomHeight / 2 + 0.25, oda.z);
+      mesh.castShadow = !isSpor;
+      mesh.receiveShadow = true;
+      mesh.userData = oda;
+
+      // Temiz Mimari Kenar Çizgisi
+      const edges = new THREE.EdgesGeometry(geo);
+      const line = new THREE.LineSegments(
+        edges,
+        new THREE.LineBasicMaterial({ color: meta.kenar, transparent: true, opacity: isSpor ? 0.3 : 0.5 })
+      );
+      mesh.add(line);
+
+      // Oda Üstü Etiket
+      const div = document.createElement('div');
+      div.className = 'room-label';
+      div.textContent = oda.odaNo;
+      const labelObj = new CSS2DObject(div);
+      labelObj.position.set(0, roomHeight / 2 + 0.55, 0);
+      mesh.add(labelObj);
+
+      if (isSpor) {
+        sporGroup.add(mesh);
+      } else {
+        floorGroups[oda.kat].add(mesh);
+      }
+
+      roomMeshes[oda.id] = { mesh, baseColor: meta.renk, baseOpacity: isSpor ? 0.05 : 0.88, line };
+      roomLabels[oda.id] = { div, obj: labelObj, kat: oda.kat, blok: oda.blok };
+      clickableMeshes.push(mesh);
+    });
+
+    /* =========================================================================
+       6. 3B YOL TARİFİ ÇİZİCİ (Ana Giriş -> Hedef Oda)
+    ========================================================================= */
+    const routeGroup = new THREE.Group();
+    scene.add(routeGroup);
+    let routePoints = [];
+    let routeBeacon = null;
+    let beaconProgress = 0;
+
+    function clearRoute() {
+      while (routeGroup.children.length > 0) {
+        const c = routeGroup.children[0];
+        if (c.geometry) c.geometry.dispose();
+        routeGroup.remove(c);
+      }
+      routePoints = [];
+      routeBeacon = null;
+    }
+
+    function drawRouteTo(oda) {
+      clearRoute();
+      const startY = 0.45;
+      const targetY = (oda.kat - 1) * FLOOR_HEIGHT + 0.45;
+      const pts = [];
+
+      // Ana Giriş Başlangıç
+      pts.push(new THREE.Vector3(-6.0, startY, 12.2));
+
+      if (oda.blok === 'spor') {
+        pts.push(new THREE.Vector3(17.5, startY, 12.2));
+        pts.push(new THREE.Vector3(17.5, startY, 6.0));
+      } else if (oda.blok === 'sosyal') {
+        pts.push(new THREE.Vector3(-6.0, startY, 0));
+        pts.push(new THREE.Vector3(-6.0, startY, oda.z));
+      } else {
+        // Ana Girişten orta merdiven çekirdeğine
+        pts.push(new THREE.Vector3(-6.0, startY, 0));
+        // Üst kattaysa merdivenden dikey çık
+        if (oda.kat > 1) {
+          pts.push(new THREE.Vector3(-6.0, targetY, 0));
+        }
+        // İlgili bloğun merkez koridoruna dön
+        const corridorX = oda.blok === 'akademik' ? -12.6 : 1.5;
+        pts.push(new THREE.Vector3(corridorX, targetY, 0));
+        pts.push(new THREE.Vector3(corridorX, targetY, oda.z));
+        pts.push(new THREE.Vector3(oda.x, targetY, oda.z));
+      }
+
+      routePoints = pts;
+      const pathMat = new THREE.MeshStandardMaterial({
+        color: 0x0284c7,
+        emissive: 0x0ea5e9,
+        emissiveIntensity: 0.45,
+        roughness: 0.3
+      });
+
+      // Her segmenti keskin köşeli silindir + küre ile çiz (duvar içinden bükülmez)
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i];
+        const b = pts[i + 1];
+        const dist = a.distanceTo(b);
+        if (dist < 0.05) continue;
+
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, dist, 10), pathMat);
+        cyl.position.copy(a).add(b).multiplyScalar(0.5);
+        cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+        routeGroup.add(cyl);
+
+        const joint = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), pathMat);
+        joint.position.copy(b);
+        routeGroup.add(joint);
+      }
+
+      // Rota boyunca hareket eden parlayan rehber küre
+      routeBeacon = new THREE.Mesh(
+        new THREE.SphereGeometry(0.36, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.8 })
+      );
+      routeBeacon.position.copy(pts[0]);
+      routeGroup.add(routeBeacon);
+      beaconProgress = 0;
+    }
+
+    /* =========================================================================
+       7. KAT DEĞİŞTİRME, ODA SEÇİMİ VE KAMERA ODAKLAMA
+    ========================================================================= */
+    let currentFloorMode = 'all';
+    let selectedOda = null;
     let targetCamPos = defaultCamPos.clone();
     let targetLookAt = defaultTarget.clone();
     let isFocusing = false;
-    let selectedRoomId = null;
 
-    function selectRoom(oda) {
-      // Önceki seçimi sıfırla
-      if (selectedRoomId && roomMeshes[selectedRoomId]) {
-        roomMeshes[selectedRoomId].material.color.setHex(defaultRoomColor);
-        roomLabels[selectedRoomId].classList.remove('active');
-        const prevData = roomMeshes[selectedRoomId].userData;
-        roomLabels[selectedRoomId].innerHTML = `<strong>${prevData.odaNo}</strong><br>${prevData.kisi.split(' ').slice(-2).join(' ')}`;
+    function setFloorMode(mode) {
+      currentFloorMode = mode;
+
+      // Buton aktifliğini güncelle
+      document.querySelectorAll('.floor-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.floor === String(mode));
+      });
+
+      if (mode === 'all') {
+        roofGroup.visible = true;
+        [1, 2, 3].forEach(k => {
+          floorGroups[k].visible = true;
+          floorGroups[k].traverse(child => {
+            if (child.isMesh && child.userData && child.userData.id) {
+              const info = roomMeshes[child.userData.id];
+              child.material.opacity = (selectedOda && selectedOda.id === child.userData.id) ? 0.98 : info.baseOpacity;
+            }
+          });
+        });
+        blockLabels.forEach(b => b.div.style.display = 'block');
+      } else {
+        const targetFloor = Number(mode);
+        roofGroup.visible = false;
+        blockLabels.forEach(b => b.div.style.display = 'none');
+
+        [1, 2, 3].forEach(k => {
+          if (k > targetFloor) {
+            floorGroups[k].visible = false;
+          } else if (k === targetFloor) {
+            floorGroups[k].visible = true;
+            floorGroups[k].traverse(child => {
+              if (child.isMesh && child.userData && child.userData.id) {
+                child.material.opacity = 0.94;
+              }
+            });
+          } else {
+            // Alt katlar hafif soluk bağlam olarak kalsın
+            floorGroups[k].visible = true;
+            floorGroups[k].traverse(child => {
+              if (child.isMesh && child.userData && child.userData.id) {
+                child.material.opacity = 0.22;
+              }
+            });
+          }
+        });
       }
 
-      selectedRoomId = oda.id;
-      const mesh = roomMeshes[oda.id];
-      const labelDiv = roomLabels[oda.id];
+      updateRoomLabelsVisibility();
+    }
 
-      // Yeni odayı vurgula ve etiketi büyüt
-      mesh.material.color.setHex(highlightRoomColor);
-      labelDiv.classList.add('active');
-      labelDiv.innerHTML = `Oda ${oda.odaNo} • ${oda.kisi}`;
+    function updateRoomLabelsVisibility() {
+      Object.entries(roomLabels).forEach(([id, lbl]) => {
+        const isSelected = selectedOda && selectedOda.id === id;
+        if (isSelected) {
+          lbl.div.style.display = 'block';
+        } else if (currentFloorMode === 'all') {
+          lbl.div.style.display = 'none';
+        } else {
+          lbl.div.style.display = (lbl.kat === Number(currentFloorMode) && lbl.blok !== 'spor') ? 'block' : 'none';
+        }
+      });
+    }
 
-      // Kameranın gideceği hedef konumu hesapla
-      targetLookAt.set(oda.x, 0.8, oda.z);
-      targetCamPos.set(oda.x, 8.5, oda.z + 7.5);
+    function focusCameraOn(oda) {
+      const targetY = (oda.kat - 1) * FLOOR_HEIGHT + 1.2;
+      targetLookAt.set(oda.x, targetY, oda.z);
+      if (oda.blok === 'spor') {
+        targetCamPos.set(oda.x + 2, 22, oda.z + 24);
+      } else {
+        targetCamPos.set(oda.x + 4, targetY + 13, oda.z + 13);
+      }
       isFocusing = true;
+    }
 
-      // Alt bilgi kartını güncelle
-      document.getElementById('cardPerson').textContent = oda.kisi;
-      document.getElementById('cardRoom').textContent = `Oda ${oda.odaNo} — ${oda.birim}`;
+    function selectRoom(oda) {
+      // Önceki seçimi eski rengine döndür
+      if (selectedOda && roomMeshes[selectedOda.id]) {
+        const prev = roomMeshes[selectedOda.id];
+        prev.mesh.material.color.setHex(prev.baseColor);
+        prev.mesh.material.emissive.setHex(0x000000);
+        roomLabels[selectedOda.id].div.classList.remove('active');
+        roomLabels[selectedOda.id].div.textContent = selectedOda.odaNo;
+      }
+
+      selectedOda = oda;
+
+      // Spor salonu değilse otomatik olarak o odanın katına geç
+      if (oda.blok === 'spor') {
+        setFloorMode('all');
+      } else {
+        setFloorMode(oda.kat);
+      }
+
+      // Seçili odayı vurgula
+      const curr = roomMeshes[oda.id];
+      curr.mesh.material.color.setHex(0xfacc15);
+      curr.mesh.material.emissive.setHex(0xd97706);
+      curr.mesh.material.emissiveIntensity = 0.25;
+      curr.mesh.material.opacity = oda.blok === 'spor' ? 0.25 : 0.98;
+
+      const lbl = roomLabels[oda.id];
+      lbl.div.classList.add('active');
+      lbl.div.textContent = `${oda.odaNo} • ${oda.baslik}`;
+      updateRoomLabelsVisibility();
+
+      // 3B Yol Tarifini Çiz ve Kamerayı Odakla
+      drawRouteTo(oda);
+      focusCameraOn(oda);
+
+      // Alt Bilgi Kartını Doldur
+      const badge = document.getElementById('cardBadge');
+      badge.className = `badge ${oda.blok}`;
+      badge.textContent = oda.blok === 'spor' ? 'Spor Salonu' : `${oda.kat}. Kat • ${BLOK_META[oda.blok].ad}`;
+      document.getElementById('cardTitle').textContent = oda.baslik;
+      document.getElementById('cardSub').textContent = `${oda.odaNo} — ${oda.altBaslik}`;
+      document.getElementById('cardRoute').textContent = `🧭 ${oda.tarif}`;
       document.getElementById('infoCard').style.display = 'flex';
     }
 
     function resetView() {
-      if (selectedRoomId && roomMeshes[selectedRoomId]) {
-        roomMeshes[selectedRoomId].material.color.setHex(defaultRoomColor);
-        roomLabels[selectedRoomId].classList.remove('active');
+      if (selectedOda && roomMeshes[selectedOda.id]) {
+        const prev = roomMeshes[selectedOda.id];
+        prev.mesh.material.color.setHex(prev.baseColor);
+        prev.mesh.material.emissive.setHex(0x000000);
+        roomLabels[selectedOda.id].div.classList.remove('active');
+        roomLabels[selectedOda.id].div.textContent = selectedOda.odaNo;
       }
-      selectedRoomId = null;
+      selectedOda = null;
+      clearRoute();
+      setFloorMode('all');
       targetLookAt.copy(defaultTarget);
       targetCamPos.copy(defaultCamPos);
       isFocusing = true;
       document.getElementById('infoCard').style.display = 'none';
     }
 
-    // Kullanıcı sahneyi elle sürüklemeye başlarsa otomatik kamera kaymasını durdur
     controls.addEventListener('start', () => { isFocusing = false; });
 
-    // 5. ARAMA KUTUSU FİLTRELEME
+    /* =========================================================================
+       8. ARAMA, KATEGORİ FİLTRESİ VE DOKUNMATİK SEÇİM
+    ========================================================================= */
     const searchInput = document.getElementById('searchInput');
     const resultsList = document.getElementById('resultsList');
     const clearBtn = document.getElementById('clearBtn');
+    let activeFilter = 'all';
 
-    function renderResults(query) {
-      const q = query.trim().toLocaleLowerCase('tr-TR');
-      resultsList.innerHTML = '';
+    function renderResults(forceOpen = false) {
+      const q = searchInput.value.trim().toLocaleLowerCase('tr-TR');
+      clearBtn.style.display = q ? 'flex' : 'none';
 
-      if (!q) {
+      if (!q && !forceOpen && activeFilter === 'all') {
         resultsList.style.display = 'none';
-        clearBtn.style.display = 'none';
         return;
       }
 
-      clearBtn.style.display = 'block';
-      const filtered = odalarVerisi.filter(o =>
-        o.kisi.toLocaleLowerCase('tr-TR').includes(q) ||
-        o.odaNo.toLocaleLowerCase('tr-TR').includes(q) ||
-        o.birim.toLocaleLowerCase('tr-TR').includes(q)
-      );
+      const filtered = ODALAR.filter(o => {
+        const matchCat = activeFilter === 'all' || o.blok === activeFilter;
+        const matchText = !q ||
+          o.baslik.toLocaleLowerCase('tr-TR').includes(q) ||
+          o.odaNo.toLocaleLowerCase('tr-TR').includes(q) ||
+          o.altBaslik.toLocaleLowerCase('tr-TR').includes(q) ||
+          `${o.kat}. kat`.includes(q);
+        return matchCat && matchText;
+      });
 
+      resultsList.innerHTML = '';
       if (filtered.length === 0) {
-        resultsList.innerHTML = `<div class="result-item"><div class="result-meta">Sonuç bulunamadı</div></div>`;
+        resultsList.innerHTML = `<div class="result-item"><div class="result-sub">Eşleşen oda veya kişi bulunamadı.</div></div>`;
       } else {
         filtered.forEach(oda => {
           const item = document.createElement('div');
           item.className = 'result-item';
           item.innerHTML = `
-            <div class="result-name">${oda.kisi}</div>
-            <div class="result-meta">Oda ${oda.odaNo} • ${oda.birim}</div>
+            <div>
+              <div class="result-title">${oda.baslik}</div>
+              <div class="result-sub">${oda.odaNo} • ${oda.altBaslik}</div>
+            </div>
+            <span class="badge ${oda.blok}">${oda.blok === 'spor' ? 'Spor' : oda.kat + '. Kat'}</span>
           `;
           item.addEventListener('click', () => {
             selectRoom(oda);
             resultsList.style.display = 'none';
-            searchInput.value = oda.kisi;
+            searchInput.value = oda.baslik;
+            clearBtn.style.display = 'flex';
           });
           resultsList.appendChild(item);
         });
@@ -380,32 +1081,90 @@
       resultsList.style.display = 'block';
     }
 
-    searchInput.addEventListener('input', (e) => renderResults(e.target.value));
-    searchInput.addEventListener('focus', (e) => { if (e.target.value) renderResults(e.target.value); });
+    searchInput.addEventListener('input', () => renderResults(true));
+    searchInput.addEventListener('focus', () => renderResults(true));
     clearBtn.addEventListener('click', () => {
       searchInput.value = '';
-      renderResults('');
+      activeFilter = 'all';
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c.dataset.filter === 'all'));
+      resultsList.style.display = 'none';
+      clearBtn.style.display = 'none';
       resetView();
     });
-    document.getElementById('resetViewBtn').addEventListener('click', resetView);
 
-    // 6. 3B SAHNEDE DOĞRUDAN ODAYA TIKLAMA / DOKUNMA (Raycaster)
+    // Kategori Çipleri
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        activeFilter = chip.dataset.filter;
+        document.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === chip));
+        if (activeFilter === 'spor') {
+          const sporOda = ODALAR.find(o => o.blok === 'spor');
+          if (sporOda) selectRoom(sporOda);
+          resultsList.style.display = 'none';
+        } else if (activeFilter === 'sosyal') {
+          const cafe = ODALAR.find(o => o.blok === 'sosyal');
+          if (cafe) selectRoom(cafe);
+          resultsList.style.display = 'none';
+        } else {
+          renderResults(activeFilter !== 'all');
+        }
+      });
+    });
+
+    // Kat Butonları
+    document.querySelectorAll('.floor-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const f = btn.dataset.floor;
+        setFloorMode(f === 'all' ? 'all' : Number(f));
+        resultsList.style.display = 'none';
+      });
+    });
+
+    document.getElementById('resetViewBtn').addEventListener('click', resetView);
+    document.getElementById('focusRoomBtn').addEventListener('click', () => {
+      if (selectedOda) focusCameraOn(selectedOda);
+    });
+
+    // Haritada boş alana tıklayınca listeyi kapat; sürükleme vs tıklama ayrımı yap
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
+    let downX = 0, downY = 0;
 
-    renderer.domElement.addEventListener('pointerdown', (event) => {
-      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
-      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      downX = e.clientX;
+      downY = e.clientY;
+    });
 
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
+      if (dist > 6) return; // Kamera döndürülürken yanlışlıkla odaya tıklamayı engelle
+
+      resultsList.style.display = 'none';
+
+      pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
-      const intersects = raycaster.intersectObjects(clickableObjects, false);
-      if (intersects.length > 0) {
-        selectRoom(intersects[0].object.userData);
-        resultsList.style.display = 'none';
+
+      // Sadece şu an görünür olan odaları test et
+      const visibleClickables = clickableMeshes.filter(m => {
+        const o = m.userData;
+        if (o.blok === 'spor') return true;
+        if (currentFloorMode === 'all') return true;
+        return o.kat === Number(currentFloorMode);
+      });
+
+      const hits = raycaster.intersectObjects(visibleClickables, false);
+      if (hits.length > 0) {
+        selectRoom(hits[0].object.userData);
       }
     });
 
-    // 7. EKRAN BOYUTU DEĞİŞİMİ VE ANİMASYON DÖNGÜSÜ
+    // İlk yüklemede tüm binayı göster
+    setFloorMode('all');
+
+    /* =========================================================================
+       9. ANİMASYON VE EKRAN YENİDEN BOYUTLANDIRMA
+    ========================================================================= */
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
@@ -417,11 +1176,22 @@
       requestAnimationFrame(animate);
 
       if (isFocusing) {
-        camera.position.lerp(targetCamPos, 0.08);
-        controls.target.lerp(targetLookAt, 0.08);
-        if (camera.position.distanceTo(targetCamPos) < 0.05) {
+        camera.position.lerp(targetCamPos, 0.075);
+        controls.target.lerp(targetLookAt, 0.075);
+        if (camera.position.distanceTo(targetCamPos) < 0.08 && controls.target.distanceTo(targetLookAt) < 0.08) {
           isFocusing = false;
         }
+      }
+
+      // 3B Rota Üzerindeki Parlayan Rehber Küre Animasyonu
+      if (routeBeacon && routePoints.length >= 2) {
+        beaconProgress += 0.008;
+        if (beaconProgress > 1) beaconProgress = 0;
+        const totalSegs = routePoints.length - 1;
+        const scaled = beaconProgress * totalSegs;
+        const idx = Math.min(Math.floor(scaled), totalSegs - 1);
+        const frac = scaled - idx;
+        routeBeacon.position.lerpVectors(routePoints[idx], routePoints[idx + 1], frac);
       }
 
       controls.update();
