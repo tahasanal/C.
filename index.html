@@ -3,53 +3,167 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>3B Kampüs & Bina İçi Rehber</title>
+  <title>ÇOMÜ Kampüs Pusulası | Öğrenci Yardım Merkezi</title>
   <style>
     :root {
-      --bg-glass: rgba(255, 255, 255, 0.92);
-      --border-glass: rgba(15, 23, 42, 0.1);
+      --ink: #0f1b33;
       --text-main: #0f172a;
       --text-muted: #64748b;
-      --red: #dc2626;
-      --red-soft: #fee2e2;
-      --blue: #2563eb;
-      --blue-soft: #dbeafe;
-      --green: #059669;
-      --green-soft: #d1fae5;
-      --amber: #d97706;
-      --amber-soft: #fef3c7;
-      --shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      --bg-glass: linear-gradient(180deg, rgba(255, 255, 255, 0.94), rgba(246, 249, 252, 0.88));
+      --bg-solid: rgba(255, 255, 255, 0.96);
+      --surface-soft: #f1f5f9;
+      --border-glass: rgba(255, 255, 255, 0.82);
+      --border-subtle: rgba(15, 27, 51, 0.09);
+      --shadow: 0 18px 46px rgba(15, 27, 51, 0.16), 0 2px 6px rgba(15, 27, 51, 0.06);
+
+      --akademik: #dc2626;
+      --akademik-soft: #fee2e2;
+      --derslik: #2563eb;
+      --derslik-soft: #dbeafe;
+      --spor: #059669;
+      --spor-soft: #d1fae5;
+      --sosyal: #d97706;
+      --sosyal-soft: #fef3c7;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { overflow: hidden; background: #e8eef5; color: var(--text-main); }
+    body[data-theme="night"] {
+      --ink: #f8fafc;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --bg-glass: linear-gradient(180deg, rgba(15, 23, 42, 0.9), rgba(15, 23, 42, 0.82));
+      --bg-solid: rgba(15, 23, 42, 0.95);
+      --surface-soft: rgba(30, 41, 59, 0.9);
+      --border-glass: rgba(148, 163, 184, 0.22);
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --shadow: 0 20px 50px rgba(2, 6, 23, 0.55), 0 2px 8px rgba(2, 6, 23, 0.35);
+
+      --akademik-soft: rgba(220, 38, 38, 0.22);
+      --derslik-soft: rgba(37, 99, 235, 0.22);
+      --spor-soft: rgba(5, 150, 105, 0.22);
+      --sosyal-soft: rgba(217, 119, 6, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body { overflow: hidden; background: #86bdee; color: var(--text-main); }
     #canvas-container { width: 100vw; height: 100vh; display: block; cursor: grab; }
     #canvas-container:active { cursor: grabbing; }
 
-    /* Üst Arama ve Kategori Alanı */
+    /* Yükleme Ekranı */
+    .loader {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: linear-gradient(180deg, #7eb8ec 0%, #d9eaf5 58%, #f3ece0 100%);
+      color: #0f1b33;
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    .loader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+    .loader-ring {
+      width: 42px;
+      height: 42px;
+      border: 3.5px solid rgba(15, 27, 51, 0.16);
+      border-top-color: #1d4ed8;
+      border-radius: 50%;
+      animation: spin 0.85s linear infinite;
+    }
+    .loader p { font-size: 14px; font-weight: 600; letter-spacing: 0.01em; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Ortak Cam Panel */
+    .glass-panel {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--border-glass);
+      box-shadow: var(--shadow);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Üst Arama ve Marka Alanı */
     .top-ui {
       position: fixed;
       top: 14px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(94vw, 460px);
+      width: min(94vw, 470px);
       z-index: 30;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
+    .search-card {
+      border-radius: 18px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 2px;
+    }
+    .brand-left { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      color: #fff;
+      background: linear-gradient(135deg, #0f1b33, #2563eb);
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.32);
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 14.5px; font-weight: 700; color: var(--text-main); line-height: 1.15; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); font-weight: 500; }
+    .live-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #059669;
+      background: var(--spor-soft);
+      padding: 4px 8px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .live-pill::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #10b981;
+    }
+
     .search-box {
       display: flex;
       align-items: center;
-      gap: 10px;
-      background: var(--bg-glass);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--border-glass);
-      border-radius: 16px;
-      padding: 11px 14px;
-      box-shadow: var(--shadow);
+      gap: 9px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 9px 12px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .search-box:focus-within {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.16);
     }
     .search-icon { color: var(--text-muted); flex-shrink: 0; }
     .search-box input {
@@ -58,18 +172,18 @@
       border: none;
       outline: none;
       color: var(--text-main);
-      font-size: 15px;
+      font-size: 14.5px;
       font-weight: 500;
     }
-    .search-box input::placeholder { color: #94a3b8; font-weight: 400; }
+    .search-box input::placeholder { color: var(--text-muted); font-weight: 400; }
     .clear-btn {
-      background: #f1f5f9;
+      background: rgba(148, 163, 184, 0.22);
       border: none;
-      color: #475569;
-      width: 24px;
-      height: 24px;
+      color: var(--text-main);
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
       display: none;
       align-items: center;
@@ -83,7 +197,7 @@
       gap: 6px;
       overflow-x: auto;
       scrollbar-width: none;
-      padding-bottom: 2px;
+      padding: 1px 0 2px;
     }
     .chips-row::-webkit-scrollbar { display: none; }
     .chip {
@@ -91,35 +205,43 @@
       align-items: center;
       gap: 6px;
       background: var(--bg-glass);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--border-glass);
       border-radius: 999px;
       padding: 6px 12px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
-      color: #334155;
+      color: var(--text-main);
       cursor: pointer;
       white-space: nowrap;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-      transition: all 0.18s ease;
+      box-shadow: 0 6px 16px rgba(15, 27, 51, 0.08);
+      transition: transform 0.14s ease, background 0.18s ease, color 0.18s ease;
     }
-    .chip .dot { width: 8px; height: 8px; border-radius: 50%; }
-    .chip.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .chip:active { transform: scale(0.96); }
+    .chip .dot { width: 8px; height: 8px; border-radius: 50%; transition: background 0.18s; }
+    .chip.active { background: #0f1b33; color: #ffffff; border-color: #0f1b33; }
+    body[data-theme="night"] .chip.active { background: #e2e8f0; color: #0f172a; border-color: #e2e8f0; }
+    .chip[data-filter="akademik"].active { background: var(--akademik); border-color: var(--akademik); color: #fff; }
+    .chip[data-filter="derslik"].active { background: var(--derslik); border-color: var(--derslik); color: #fff; }
+    .chip[data-filter="spor"].active { background: var(--spor); border-color: var(--spor); color: #fff; }
+    .chip[data-filter="sosyal"].active { background: var(--sosyal); border-color: var(--sosyal); color: #fff; }
+    .chip.active .dot { background: #ffffff !important; }
 
-    /* Arama Sonuçları */
+    /* Arama Sonuç Listesi */
     .results-list {
-      background: rgba(255, 255, 255, 0.97);
-      backdrop-filter: blur(14px);
+      background: var(--bg-solid);
+      backdrop-filter: blur(16px);
       border: 1px solid var(--border-glass);
       border-radius: 16px;
-      max-height: 290px;
+      max-height: 275px;
       overflow-y: auto;
       display: none;
       box-shadow: var(--shadow);
     }
     .result-item {
       padding: 11px 14px;
-      border-bottom: 1px solid #f1f5f9;
+      border-bottom: 1px solid var(--border-subtle);
       cursor: pointer;
       display: flex;
       align-items: center;
@@ -128,196 +250,436 @@
       transition: background 0.12s;
     }
     .result-item:last-child { border-bottom: none; }
-    .result-item:hover, .result-item:active { background: #f8fafc; }
-    .result-title { font-weight: 600; font-size: 14px; color: var(--text-main); }
-    .result-sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .result-item:hover, .result-item:active { background: var(--surface-soft); }
+    .result-title { font-weight: 600; font-size: 13.5px; color: var(--text-main); }
+    .result-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
     .badge {
       font-size: 11px;
       font-weight: 700;
       padding: 4px 8px;
       border-radius: 8px;
       white-space: nowrap;
+      display: inline-block;
     }
-    .badge.akademik { background: var(--red-soft); color: var(--red); }
-    .badge.derslik { background: var(--blue-soft); color: var(--blue); }
-    .badge.spor { background: var(--green-soft); color: var(--green); }
-    .badge.sosyal { background: var(--amber-soft); color: var(--amber); }
+    .badge.akademik { background: var(--akademik-soft); color: var(--akademik); }
+    .badge.derslik { background: var(--derslik-soft); color: var(--derslik); }
+    .badge.spor { background: var(--spor-soft); color: var(--spor); }
+    .badge.sosyal { background: var(--sosyal-soft); color: var(--sosyal); }
+    body[data-theme="night"] .badge.akademik { color: #fca5a5; }
+    body[data-theme="night"] .badge.derslik { color: #93c5fd; }
+    body[data-theme="night"] .badge.spor { color: #6ee7b7; }
+    body[data-theme="night"] .badge.sosyal { color: #fcd34d; }
 
-    /* Sağ Dikey Kat Seçici */
-    .floor-panel {
+    /* Sağ Dikey Kontrol Paneli (Katlar + Tema + Sıfırla) */
+    .right-dock {
       position: fixed;
       right: 14px;
       top: 50%;
       transform: translateY(-50%);
-      background: var(--bg-glass);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border-glass);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 6px;
       display: flex;
       flex-direction: column;
       gap: 4px;
       z-index: 25;
-      box-shadow: var(--shadow);
     }
-    .floor-label-hdr {
+    .dock-hdr {
       font-size: 9.5px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.06em;
       color: var(--text-muted);
       text-align: center;
-      padding: 3px 0 2px;
+      padding: 4px 0 2px;
     }
-    .floor-btn {
+    .dock-btn {
       width: 44px;
-      height: 40px;
+      height: 38px;
       border: none;
       background: transparent;
       border-radius: 11px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: #334155;
+      color: var(--text-main);
       cursor: pointer;
+      display: grid;
+      place-items: center;
       transition: all 0.16s ease;
     }
-    .floor-btn:hover { background: #f1f5f9; }
-    .floor-btn.active {
-      background: #0f172a;
+    .dock-btn:hover { background: var(--surface-soft); }
+    .dock-btn.active {
+      background: #0f1b33;
       color: #ffffff;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 5px 12px rgba(15, 27, 51, 0.28);
     }
+    body[data-theme="night"] .dock-btn.active {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+    .dock-sep {
+      height: 1px;
+      margin: 3px 6px;
+      background: var(--border-subtle);
+    }
+    .theme-btn[aria-pressed="true"] {
+      background: rgba(250, 204, 21, 0.18);
+      color: #fcd34d;
+    }
+    body:not([data-theme="night"]) .i-sun,
+    body[data-theme="night"] .i-moon { display: none; }
 
-    /* Sol Alt Mini Lejant (Masaüstü / Geniş Ekran) */
+    /* Sol Alt Mini Lejant */
     .legend-card {
       position: fixed;
       left: 14px;
       bottom: 16px;
-      background: var(--bg-glass);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-glass);
-      border-radius: 14px;
-      padding: 10px 12px;
+      border-radius: 15px;
+      padding: 10px 13px;
       z-index: 20;
-      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
       display: flex;
       flex-direction: column;
       gap: 6px;
       font-size: 11.5px;
       font-weight: 600;
-      color: #334155;
+      color: var(--text-main);
     }
-    .legend-row { display: flex; align-items: center; gap: 7px; }
-    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; }
-    @media (max-width: 640px) {
-      .legend-card { display: none; }
-    }
+    .legend-row { display: flex; align-items: center; gap: 8px; }
+    .legend-swatch { width: 10px; height: 10px; border-radius: 3px; flex-shrink: 0; }
+    @media (max-width: 680px) { .legend-card { display: none; } }
 
-    /* Alt Seçili Oda Detay Kartı */
+    /* Alt Detay ve Yönlendirme Kartı */
     .info-card {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
-      width: min(94vw, 460px);
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(16px);
+      width: min(94vw, 470px);
+      background: var(--bg-solid);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border-glass);
+      border-top: 4px solid #0f1b33;
       border-radius: 18px;
-      padding: 15px 16px;
+      padding: 14px 16px;
       display: none;
       flex-direction: column;
       gap: 10px;
       z-index: 30;
-      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.18);
+      box-shadow: var(--shadow);
+      animation: slideUp 0.24s ease;
     }
-    .info-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
+    @keyframes slideUp {
+      from { opacity: 0; transform: translate(-50%, 14px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
     }
-    .info-card h3 { font-size: 16px; font-weight: 700; color: var(--text-main); margin-top: 4px; }
-    .info-card .sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .info-card[data-blok="akademik"] { border-top-color: var(--akademik); }
+    .info-card[data-blok="derslik"] { border-top-color: var(--derslik); }
+    .info-card[data-blok="spor"] { border-top-color: var(--spor); }
+    .info-card[data-blok="sosyal"] { border-top-color: var(--sosyal); }
+
+    .info-card h3 { font-size: 16px; font-weight: 700; color: var(--text-main); margin-top: 5px; }
+    .info-card .sub { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
     .route-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 8px 10px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-subtle);
+      border-radius: 11px;
+      padding: 9px 11px;
       font-size: 12.5px;
-      color: #334155;
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      line-height: 1.4;
+      color: var(--text-main);
     }
-    .info-actions {
-      display: flex;
-      gap: 8px;
-    }
+    .info-actions { display: flex; gap: 8px; }
     .btn-primary, .btn-secondary {
       flex: 1;
       padding: 9px 12px;
-      border-radius: 10px;
+      border-radius: 11px;
       font-size: 12.5px;
       font-weight: 600;
       cursor: pointer;
       border: none;
+      transition: opacity 0.15s, transform 0.12s;
     }
-    .btn-primary { background: #0f172a; color: #fff; }
-    .btn-secondary { background: #f1f5f9; color: #334155; }
+    .btn-primary:active, .btn-secondary:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, #0f1b33, #1e3a8a); color: #fff; }
+    body[data-theme="night"] .btn-primary { background: linear-gradient(135deg, #0284c7, #2563eb); color: #fff; }
+    .btn-secondary { background: var(--surface-soft); color: var(--text-main); }
 
-    /* 3B Sahne Etiketleri */
+    /* 3B Sahne Üstü Etiketler */
     .block-label {
-      padding: 5px 10px;
-      border-radius: 10px;
-      font-size: 11.5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 700;
       color: #ffffff;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
       pointer-events: none;
       white-space: nowrap;
-      border: 1.5px solid rgba(255,255,255,0.65);
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      letter-spacing: 0.01em;
     }
-    .block-label.akademik { background: rgba(220, 38, 38, 0.92); }
-    .block-label.derslik { background: rgba(37, 99, 235, 0.92); }
-    .block-label.spor { background: rgba(5, 150, 105, 0.92); }
-    .block-label.sosyal { background: rgba(217, 119, 6, 0.92); }
+    .block-label.akademik { background: linear-gradient(135deg, #dc2626, #991b1b); }
+    .block-label.derslik  { background: linear-gradient(135deg, #2563eb, #1e40af); }
+    .block-label.spor     { background: linear-gradient(135deg, #059669, #065f46); }
+    .block-label.sosyal   { background: linear-gradient(135deg, #d97706, #92400e); }
 
     .room-label {
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       color: #0f172a;
       padding: 3px 7px;
-      border-radius: 6px;
+      border-radius: 7px;
       font-size: 10.5px;
       font-weight: 700;
-      border: 1px solid rgba(15, 23, 42, 0.15);
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.12);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.14);
       pointer-events: none;
       white-space: nowrap;
-      text-align: center;
     }
     .room-label.active {
-      background: #0f172a;
+      background: #0f1b33;
       color: #ffffff;
       border: 2px solid #38bdf8;
       font-size: 12.5px;
-      padding: 6px 10px;
+      padding: 6px 11px;
       border-radius: 10px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.35);
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.42);
       z-index: 99;
     }
     .entrance-label {
-      background: #0f172a;
+      background: linear-gradient(135deg, #0f1b33, #1e293b);
       color: #fff;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
       border: 2px solid #38bdf8;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.3);
       white-space: nowrap;
     }
   </style>
+
+  <style id="portal-styles">
+    :root {
+      --portal-ink: #102238;
+      --portal-muted: #64748b;
+      --portal-bg: #f4f7fb;
+      --portal-card: #ffffff;
+      --portal-line: #e3eaf2;
+      --portal-blue: #174a75;
+      --portal-blue-2: #246d9a;
+      --portal-teal: #0f9b91;
+      --portal-soft: #eaf4f7;
+      --portal-shadow: 0 18px 50px rgba(16, 34, 56, .08);
+    }
+    body { overflow: auto; min-height: 100vh; background: var(--portal-bg); color: var(--portal-ink); }
+    body[data-view="map"] { overflow: hidden; background: #86bdee; }
+    .portal, .portal * { box-sizing: border-box; }
+    .portal { min-height: 100vh; background: var(--portal-bg); color: var(--portal-ink); }
+    .portal a { color: inherit; text-decoration: none; }
+    .portal button, .portal input { font: inherit; }
+    .portal-nav { position: sticky; top: 0; z-index: 60; display:flex; align-items:center; justify-content:space-between; gap:20px; padding: 13px clamp(18px, 4vw, 62px); background:rgba(255,255,255,.9); border-bottom:1px solid rgba(220,230,240,.9); backdrop-filter: blur(16px); }
+    .portal-brand { display:flex; align-items:center; gap:11px; min-width:0; }
+    .portal-brand-mark { width:42px; height:42px; display:grid; place-items:center; flex:0 0 auto; border-radius:14px; color:#fff; font-weight:900; letter-spacing:-.07em; background:linear-gradient(145deg,#163d5b,#167b89); box-shadow:0 8px 18px rgba(22,85,111,.22); }
+    .portal-brand-name { font-size:14px; line-height:1.15; font-weight:850; letter-spacing:.015em; }
+    .portal-brand-sub { display:block; margin-top:4px; color:var(--portal-muted); font-size:10px; font-weight:650; letter-spacing:.12em; text-transform:uppercase; }
+    .portal-nav-links { display:flex; align-items:center; justify-content:center; gap:clamp(12px,2.1vw,28px); color:#40566c; font-size:12px; font-weight:750; }
+    .portal-nav-links a { transition:color .18s ease; }
+    .portal-nav-links a:hover { color:var(--portal-teal); }
+    .portal-nav-actions { display:flex; align-items:center; gap:9px; }
+    .portal-button { display:inline-flex; align-items:center; justify-content:center; gap:9px; border:0; border-radius:12px; padding:11px 16px; font-size:12px; font-weight:800; cursor:pointer; transition:transform .18s ease, box-shadow .18s ease, background .18s ease; }
+    .portal-button:hover { transform:translateY(-1px); }
+    .portal-button-primary { color:#fff; background:linear-gradient(135deg,var(--portal-blue),var(--portal-blue-2)); box-shadow:0 9px 18px rgba(23,74,117,.18); }
+    .portal-button-primary:hover { box-shadow:0 12px 24px rgba(23,74,117,.24); }
+    .portal-button-light { color:var(--portal-ink); background:#fff; border:1px solid var(--portal-line); }
+    .portal-button-teal { color:#fff; background:var(--portal-teal); }
+    .portal-wrap { width:min(1190px, calc(100% - 40px)); margin:0 auto; }
+    .portal-hero { position:relative; overflow:hidden; display:grid; grid-template-columns:minmax(0,1.35fr) minmax(280px,.65fr); gap:30px; align-items:center; margin:28px auto 24px; padding:clamp(28px,4.5vw,58px); min-height:340px; border-radius:28px; color:#fff; background:linear-gradient(115deg,#102c47 0%,#164d6c 58%,#147b83 100%); box-shadow:0 25px 60px rgba(17,58,83,.18); }
+    .portal-hero:before { content:""; position:absolute; width:430px; height:430px; right:17%; top:-290px; border:1px solid rgba(255,255,255,.13); border-radius:50%; box-shadow:0 0 0 45px rgba(255,255,255,.025),0 0 0 90px rgba(255,255,255,.025),0 0 0 135px rgba(255,255,255,.02); }
+    .portal-hero:after { content:"ÇOMÜ"; position:absolute; right:3%; bottom:-33px; font-size:clamp(78px,14vw,170px); font-weight:950; letter-spacing:-.09em; color:rgba(255,255,255,.055); pointer-events:none; }
+    .portal-hero-copy, .portal-hero-side { position:relative; z-index:1; }
+    .portal-eyebrow { display:inline-flex; align-items:center; gap:9px; color:#a9e5df; font-size:10px; font-weight:850; letter-spacing:.16em; text-transform:uppercase; }
+    .portal-eyebrow:before { content:""; width:22px; height:2px; background:#65d0c2; }
+    .portal-hero h1 { max-width:680px; margin:19px 0 14px; font-size:clamp(34px,5vw,59px); line-height:1.02; letter-spacing:-.055em; font-weight:850; }
+    .portal-hero p { max-width:600px; color:rgba(239,247,251,.8); font-size:14px; line-height:1.75; }
+    .portal-hero-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:25px; }
+    .portal-hero .portal-button-light { color:#fff; background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.22); }
+    .portal-hero-side { justify-self:end; width:min(100%,310px); }
+    .portal-today-card { padding:20px; border:1px solid rgba(255,255,255,.18); border-radius:19px; background:rgba(255,255,255,.105); backdrop-filter:blur(12px); }
+    .portal-today-label { color:#b7d9e2; font-size:10px; font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
+    .portal-today-date { margin:8px 0 16px; font-size:23px; line-height:1.15; font-weight:850; letter-spacing:-.03em; }
+    .portal-today-divider { height:1px; background:rgba(255,255,255,.2); margin:13px 0; }
+    .portal-next-event { display:flex; gap:12px; align-items:center; }
+    .portal-next-date { display:grid; place-items:center; flex:0 0 49px; width:49px; height:52px; border-radius:12px; color:#123b57; background:#c5f0e8; text-align:center; }
+    .portal-next-date strong { display:block; font-size:19px; line-height:1; }
+    .portal-next-date span { margin-top:2px; font-size:9px; font-weight:900; letter-spacing:.1em; }
+    .portal-next-event strong { display:block; font-size:12px; line-height:1.4; }
+    .portal-next-event small { display:block; margin-top:4px; color:#c5dbe4; font-size:10px; }
+    .portal-section { margin:36px auto; scroll-margin-top:92px; }
+    .portal-section-heading { display:flex; align-items:end; justify-content:space-between; gap:18px; margin-bottom:16px; }
+    .portal-kicker { color:var(--portal-teal); font-size:10px; font-weight:900; letter-spacing:.15em; text-transform:uppercase; }
+    .portal-section-heading h2 { margin-top:6px; font-size:clamp(22px,3vw,30px); line-height:1.12; letter-spacing:-.04em; font-weight:850; }
+    .portal-section-heading p { max-width:470px; color:var(--portal-muted); font-size:12px; line-height:1.65; text-align:right; }
+    .portal-quick-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:11px; }
+    .portal-quick-card { display:flex; flex-direction:column; gap:11px; min-height:128px; padding:16px; border:1px solid var(--portal-line); border-radius:17px; background:var(--portal-card); box-shadow:0 5px 18px rgba(16,34,56,.025); transition:transform .18s ease, box-shadow .18s ease,border-color .18s ease; }
+    .portal-quick-card:hover { transform:translateY(-3px); border-color:#b7d5df; box-shadow:var(--portal-shadow); }
+    .portal-quick-icon { width:35px; height:35px; display:grid; place-items:center; border-radius:11px; color:#17627a; background:#e8f4f5; font-size:16px; font-weight:900; }
+    .portal-quick-card strong { font-size:12px; font-weight:850; }
+    .portal-quick-card small { color:var(--portal-muted); font-size:10px; line-height:1.45; }
+    .portal-main-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(260px,.75fr); gap:17px; align-items:start; }
+    .portal-panel { border:1px solid var(--portal-line); border-radius:20px; background:var(--portal-card); box-shadow:0 5px 20px rgba(16,34,56,.025); }
+    .portal-panel-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:19px 20px 14px; }
+    .portal-panel-head h3 { font-size:15px; font-weight:850; letter-spacing:-.02em; }
+    .portal-panel-head small { color:var(--portal-muted); font-size:10px; }
+    .portal-events { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:11px; padding:0 14px 14px; }
+    .portal-event-card { display:flex; gap:13px; min-height:125px; padding:15px; border:1px solid var(--portal-line); border-radius:15px; background:#fcfdff; transition:transform .18s ease,border-color .18s ease; }
+    .portal-event-card:hover { transform:translateY(-2px); border-color:#b8d6df; }
+    .portal-event-date { flex:0 0 48px; width:48px; height:55px; display:flex; flex-direction:column; align-items:center; justify-content:center; border-radius:12px; color:#14566d; background:#e5f4f3; }
+    .portal-event-date strong { font-size:20px; line-height:1; }
+    .portal-event-date span { margin-top:4px; font-size:9px; font-weight:900; letter-spacing:.1em; }
+    .portal-event-content { min-width:0; }
+    .portal-event-type { color:var(--portal-teal); font-size:9px; font-weight:900; letter-spacing:.08em; text-transform:uppercase; }
+    .portal-event-content h4 { margin:5px 0; font-size:12px; line-height:1.38; font-weight:850; }
+    .portal-event-content p { color:var(--portal-muted); font-size:10px; line-height:1.5; }
+    .portal-event-content a { display:inline-flex; margin-top:7px; color:var(--portal-blue-2); font-size:10px; font-weight:850; }
+    .portal-empty-events { grid-column:1/-1; padding:22px; color:var(--portal-muted); font-size:12px; }
+    .portal-notice { overflow:hidden; }
+    .portal-notice-banner { padding:17px 19px; color:#fff; background:linear-gradient(135deg,#965d21,#c17c31); }
+    .portal-notice-banner small { color:#ffe4b8; font-size:9px; font-weight:900; letter-spacing:.13em; text-transform:uppercase; }
+    .portal-notice-banner h3 { margin:8px 0 0; font-size:16px; line-height:1.25; }
+    .portal-notice-body { padding:16px 19px 18px; }
+    .portal-notice-body p { color:#526477; font-size:11px; line-height:1.7; }
+    .portal-notice-body a { display:inline-flex; margin-top:12px; color:var(--portal-blue-2); font-size:11px; font-weight:850; }
+    .portal-calendar-grid { display:grid; grid-template-columns:1.1fr .9fr; gap:17px; }
+    .portal-timeline { padding:7px 20px 18px; }
+    .portal-timeline-item { position:relative; display:grid; grid-template-columns:105px 1fr; gap:14px; padding:13px 0; border-bottom:1px solid #edf1f5; }
+    .portal-timeline-item:last-child { border-bottom:0; }
+    .portal-timeline-date { color:#155d77; font-size:11px; font-weight:900; }
+    .portal-timeline-copy strong { display:block; font-size:11px; font-weight:850; }
+    .portal-timeline-copy small { display:block; margin-top:3px; color:var(--portal-muted); font-size:10px; line-height:1.5; }
+    .portal-timeline-item.is-past .portal-timeline-date, .portal-timeline-item.is-past .portal-timeline-copy { opacity:.52; }
+    .portal-timeline-item.is-past .portal-timeline-copy:after { content:"Tamamlandı"; display:inline-block; margin-top:5px; padding:3px 7px; border-radius:8px; color:#64748b; background:#eef2f6; font-size:9px; font-weight:800; }
+    .portal-calendar-side { display:flex; flex-direction:column; gap:12px; }
+    .portal-info-card { padding:19px; }
+    .portal-info-card h3 { font-size:14px; font-weight:850; }
+    .portal-info-card p { margin-top:7px; color:var(--portal-muted); font-size:11px; line-height:1.7; }
+    .portal-info-card .portal-button { width:100%; margin-top:14px; }
+    .portal-info-emphasis { background:linear-gradient(145deg,#e9f5f5,#f6fafc); border-color:#d2e8e8; }
+    .portal-study-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+    .portal-study-card { padding:19px; }
+    .portal-study-card .portal-quick-icon { margin-bottom:13px; }
+    .portal-study-card h3 { font-size:14px; font-weight:850; }
+    .portal-study-card p { margin-top:7px; min-height:57px; color:var(--portal-muted); font-size:11px; line-height:1.65; }
+    .portal-study-card a { display:inline-flex; margin-top:11px; color:var(--portal-blue-2); font-size:11px; font-weight:850; }
+    .portal-map-banner { display:grid; grid-template-columns:1fr auto; gap:20px; align-items:center; padding:25px 27px; border-radius:22px; color:#fff; background:linear-gradient(110deg,#102f4a,#176e7c); box-shadow:var(--portal-shadow); }
+    .portal-map-banner h2 { font-size:21px; line-height:1.2; font-weight:850; letter-spacing:-.035em; }
+    .portal-map-banner p { max-width:650px; margin-top:7px; color:rgba(255,255,255,.75); font-size:11px; line-height:1.7; }
+    .portal-map-banner .portal-button { white-space:nowrap; background:#fff; color:#133c56; }
+    .portal-footer { margin-top:50px; padding:25px 0 35px; border-top:1px solid var(--portal-line); color:var(--portal-muted); }
+    .portal-footer-inner { display:flex; align-items:flex-start; justify-content:space-between; gap:25px; }
+    .portal-footer strong { color:var(--portal-ink); font-size:12px; }
+    .portal-footer p { max-width:650px; margin-top:7px; font-size:10px; line-height:1.7; }
+    .portal-footer-links { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:13px; font-size:10px; font-weight:800; }
+    .portal-source-note { color:#8191a3; font-size:9px; }
+    .portal-mobile-menu { display:none; }
+    .portal-search { display:flex; gap:8px; margin:18px 0 0; max-width:520px; }
+    .portal-search input { width:100%; min-width:0; padding:12px 14px; border:1px solid rgba(255,255,255,.25); border-radius:12px; outline:none; color:#fff; background:rgba(255,255,255,.10); font-size:12px; }
+    .portal-search input::placeholder { color:rgba(255,255,255,.67); }
+    .portal-search input:focus { border-color:#a4e2dd; box-shadow:0 0 0 3px rgba(164,226,221,.13); }
+    .portal-search button { flex:0 0 auto; padding:0 14px; border:0; border-radius:12px; color:#123b57; background:#d1f3eb; font-size:11px; font-weight:900; cursor:pointer; }
+    .portal-search-status { margin-top:8px; color:#c5dbe4; font-size:10px; min-height:14px; }
+    #mapPortal { display:none; position:fixed; inset:0; z-index:100; overflow:hidden; background:#86bdee; }
+    body[data-view="map"] #mapPortal { display:block; }
+    body[data-view="map"] .top-ui { top:64px; }
+    body[data-view="map"] .portal { display:none; }
+    .map-back-button { position:fixed; top:14px; left:14px; z-index:80; display:inline-flex; align-items:center; gap:8px; padding:11px 15px; border:1px solid rgba(255,255,255,.7); border-radius:12px; color:#102238; background:rgba(255,255,255,.94); box-shadow:0 8px 25px rgba(15,27,51,.15); font-size:12px; font-weight:850; cursor:pointer; backdrop-filter:blur(12px); }
+    .map-disclaimer { position:fixed; right:14px; bottom:14px; z-index:35; max-width:min(360px,calc(100vw - 28px)); padding:10px 13px; border:1px solid rgba(255,255,255,.75); border-radius:12px; color:#263d53; background:rgba(255,255,255,.9); box-shadow:0 8px 25px rgba(15,27,51,.12); font-size:10px; line-height:1.5; backdrop-filter:blur(12px); }
+    @media (max-width: 920px) {
+      .portal-quick-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+      .portal-nav-links { display:none; }
+      .portal-hero { grid-template-columns:1fr minmax(220px,.65fr); }
+    }
+    @media (max-width: 680px) {
+      .portal-nav { padding:10px 16px; }
+      .portal-brand-mark { width:38px; height:38px; }
+      .portal-brand-name { font-size:12px; }
+      .portal-brand-sub { font-size:8px; }
+      .portal-nav-actions .portal-button { padding:9px 11px; font-size:10px; }
+      .portal-wrap { width:calc(100% - 28px); }
+      .portal-hero { grid-template-columns:1fr; gap:22px; margin-top:14px; padding:25px 22px; min-height:0; border-radius:21px; }
+      .portal-hero h1 { font-size:37px; }
+      .portal-hero p { font-size:12px; }
+      .portal-hero-side { justify-self:stretch; width:100%; }
+      .portal-today-card { padding:15px; }
+      .portal-today-date { font-size:20px; }
+      .portal-section { margin:29px auto; }
+      .portal-section-heading { align-items:flex-start; flex-direction:column; gap:7px; }
+      .portal-section-heading p { text-align:left; }
+      .portal-quick-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+      .portal-quick-card { min-height:116px; padding:13px; }
+      .portal-main-grid, .portal-calendar-grid { grid-template-columns:1fr; }
+      .portal-events { grid-template-columns:1fr; }
+      .portal-study-grid { grid-template-columns:1fr; }
+      .portal-study-card p { min-height:0; }
+      .portal-map-banner { grid-template-columns:1fr; padding:21px; }
+      .portal-map-banner .portal-button { width:100%; }
+      .portal-footer-inner { flex-direction:column; }
+      .portal-footer-links { justify-content:flex-start; }
+      .portal-timeline-item { grid-template-columns:88px 1fr; }
+      .map-back-button { top:10px; left:10px; padding:9px 11px; font-size:10px; }
+      .map-disclaimer { bottom:8px; right:8px; font-size:9px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .portal *, .portal *:before, .portal *:after { scroll-behavior:auto !important; animation-duration:.01ms !important; transition-duration:.01ms !important; }
+    }
+
+    .portal-dropdown { position:relative; }
+    .portal-dropdown-trigger { display:inline-flex; align-items:center; gap:7px; padding:9px 11px; border:1px solid transparent; border-radius:10px; color:#40566c; background:transparent; font-size:12px; font-weight:800; cursor:pointer; }
+    .portal-dropdown:hover .portal-dropdown-trigger, .portal-dropdown:focus-within .portal-dropdown-trigger { color:var(--portal-blue); background:#eef5f8; border-color:#dce9ef; }
+    .portal-dropdown-menu { position:absolute; top:calc(100% + 10px); right:0; display:grid; grid-template-columns:repeat(2,minmax(190px,1fr)); gap:5px; width:min(440px,calc(100vw - 28px)); padding:10px; border:1px solid var(--portal-line); border-radius:16px; background:#fff; box-shadow:0 20px 48px rgba(16,34,56,.16); opacity:0; visibility:hidden; transform:translateY(7px); transition:opacity .16s ease,transform .16s ease,visibility .16s ease; }
+    .portal-dropdown:hover .portal-dropdown-menu, .portal-dropdown:focus-within .portal-dropdown-menu { opacity:1; visibility:visible; transform:translateY(0); }
+    .portal-dropdown-menu a { display:flex; flex-direction:column; gap:3px; padding:11px 12px; border-radius:10px; color:var(--portal-ink); font-size:12px; font-weight:850; }
+    .portal-dropdown-menu a:hover, .portal-dropdown-menu a:focus { outline:0; background:#eff7f8; }
+    .portal-dropdown-menu small { color:var(--portal-muted); font-size:10px; font-weight:550; }
+    .portal-hero-compact { min-height:220px; grid-template-columns:minmax(0,1fr) minmax(260px,.55fr); padding:30px 38px; }
+    .portal-hero-compact h1 { margin:12px 0 0; font-size:clamp(27px,3.4vw,42px); }
+    .portal-hero-compact .portal-hero-actions { margin-top:18px; }
+    .portal-main-grid { grid-template-columns:1fr; }
+    .portal-calendar-grid { grid-template-columns:1fr minmax(240px,.36fr); }
+    .portal-timeline { padding:10px 26px 22px; }
+    .portal-timeline-item { grid-template-columns:180px 1fr; gap:22px; padding:20px 0; }
+    .portal-timeline-date { font-size:15px; line-height:1.45; }
+    .portal-timeline-copy strong { font-size:16px; line-height:1.35; }
+    .portal-timeline-copy small { margin-top:6px; font-size:12px; line-height:1.6; }
+    .portal-timeline-item.is-next { margin:0 -12px; padding:20px 12px; border-radius:13px; background:#fff1f2; border-bottom-color:#fecaca; }
+    .portal-timeline-item.is-next .portal-timeline-date, .portal-timeline-item.is-next .portal-timeline-copy strong { color:#dc2626; }
+    .portal-timeline-item.is-next .portal-timeline-copy:after { content:"Yaklaşan tarih"; display:inline-block; margin-top:7px; padding:4px 8px; border-radius:7px; color:#b91c1c; background:#fee2e2; font-size:10px; font-weight:850; }
+    .portal-timeline-item.is-past .portal-timeline-date, .portal-timeline-item.is-past .portal-timeline-copy { opacity:.42; }
+    .portal-department-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; }
+    .portal-department-card { padding:18px; min-height:150px; }
+    .portal-department-card h3 { font-size:15px; font-weight:850; }
+    .portal-department-card p { margin-top:8px; color:var(--portal-muted); font-size:11px; line-height:1.6; }
+    .portal-department-card a { display:inline-flex; margin-top:12px; color:var(--portal-blue-2); font-size:11px; font-weight:850; }
+    .portal-empty-events { grid-column:1/-1; padding:25px 20px; color:var(--portal-muted); font-size:12px; line-height:1.6; }
+    #mapPortal #canvas-container { width:100%; height:100%; min-height:100vh; }
+    #mapPortal #canvas-container canvas { display:block; width:100%; height:100%; }
+    body[data-view="map"] { width:100%; height:100%; }
+    @media (max-width:920px) { .portal-nav-links { display:flex; gap:8px; } .portal-nav-links > a { display:none; } }
+    @media (max-width:680px) {
+      .portal-nav-links { display:flex; }
+      .portal-dropdown-trigger { padding:8px 9px; font-size:11px; }
+      .portal-dropdown-menu { position:fixed; top:62px; right:12px; grid-template-columns:1fr 1fr; width:min(430px,calc(100vw - 24px)); }
+      .portal-hero-compact { grid-template-columns:1fr; gap:16px; margin-top:14px; padding:22px; }
+      .portal-hero-compact h1 { font-size:30px; }
+      .portal-calendar-grid { grid-template-columns:1fr; }
+      .portal-timeline { padding:8px 16px 16px; }
+      .portal-timeline-item { grid-template-columns:1fr; gap:5px; padding:15px 0; }
+      .portal-timeline-date { font-size:13px; }
+      .portal-timeline-copy strong { font-size:14px; }
+      .portal-timeline-copy small { font-size:11px; }
+      .portal-department-grid { grid-template-columns:1fr 1fr; gap:9px; }
+      .portal-department-card { padding:14px; }
+    }
+  </style>
+
 
   <script type="importmap">
     {
@@ -328,53 +690,206 @@
     }
   </script>
 </head>
-<body>
+<body data-view="portal">
 
-  <!-- Üst Arama ve Filtreler -->
+<div class="portal" id="portalApp">
+  <header class="portal-nav">
+    <a class="portal-brand" href="#anasayfa" aria-label="ÇOMÜ Kampüs Pusulası ana sayfa">
+      <span class="portal-brand-mark">Ç.</span>
+      <span><span class="portal-brand-name">KAMPÜS PUSULASI</span><span class="portal-brand-sub">Çanakkale Onsekiz Mart Üniversitesi</span></span>
+    </a>
+    <nav class="portal-nav-links" aria-label="Ana menü">
+      <a href="#etkinlikler">Etkinlikler</a>
+      <a href="#akademik">Akademik takvim</a>
+      <a href="#dersler">Ders programları</a>
+      <div class="portal-dropdown">
+        <button class="portal-dropdown-trigger" type="button" aria-haspopup="true">Hızlı erişim <span aria-hidden="true">⌄</span></button>
+        <div class="portal-dropdown-menu" role="menu">
+          <a role="menuitem" href="https://ubys.comu.edu.tr/" target="_blank" rel="noopener">ÜBYS <small>Öğrenci bilgi sistemi</small></a>
+          <a role="menuitem" href="https://ets.comu.edu.tr/" target="_blank" rel="noopener">Etkinlik takvimi <small>Konser, seminer, konferans</small></a>
+          <a role="menuitem" href="https://ogrenciisleri.comu.edu.tr/akademik-takvim-r10.html" target="_blank" rel="noopener">Akademik takvim <small>Dönem ve sınav tarihleri</small></a>
+          <a role="menuitem" href="https://yemek.comu.edu.tr/" target="_blank" rel="noopener">Yemekhane <small>Günlük yemek menüsü</small></a>
+          <a role="menuitem" href="https://catlib.comu.edu.tr/" target="_blank" rel="noopener">Kütüphane <small>Katalog ve elektronik kaynaklar</small></a>
+          <a role="menuitem" href="https://harita.comu.edu.tr/" target="_blank" rel="noopener">ÇOMÜ harita <small>Yerleşke ve konum bilgileri</small></a>
+        </div>
+      </div>
+    </nav>
+    <div class="portal-nav-actions">
+      <a class="portal-button portal-button-primary" href="https://ubys.comu.edu.tr/" target="_blank" rel="noopener">ÜBYS'ye Git <span aria-hidden="true">↗</span></a>
+    </div>
+  </header>
+
+  <div class="portal-wrap" id="anasayfa">
+    <section class="portal-hero portal-hero-compact">
+      <div class="portal-hero-copy">
+        <span class="portal-eyebrow">Çanakkale Onsekiz Mart Üniversitesi</span>
+        <h1>ÇOMÜ Kampüs Pusulası</h1>
+        <div class="portal-hero-actions">
+          <button class="portal-button portal-button-primary" type="button" data-open-map>3B Bina Rehberi <span aria-hidden="true">↗</span></button>
+          <a class="portal-button portal-button-light" href="#etkinlikler">Etkinlikler <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+      <aside class="portal-hero-side"><div class="portal-today-card">
+        <div class="portal-today-label">Bugünün tarihi</div><div class="portal-today-date" id="portalToday">17 Aralık 2026</div>
+        <div class="portal-today-divider"></div>
+        <div class="portal-next-event" id="portalNextEvent"><div class="portal-next-date"><strong>—</strong><span>—</span></div><div><strong>Etkinlik verisi bekleniyor</strong><small>Doğrulanmış etkinlikler eklendiğinde burada görünecek.</small></div></div>
+      </div></aside>
+    </section>
+
+    <main>
+
+
+      <section class="portal-section" id="etkinlikler">
+        <div class="portal-section-heading">
+          <div><div class="portal-kicker">Kampüsten haberler</div><h2>Yaklaşan etkinlikler</h2></div>
+          <p>Yalnızca kaynak kontrolü yapıldıktan sonra site_data.json dosyasına eklenen etkinlikler gösterilir.</p>
+        </div>
+        <div class="portal-main-grid">
+          <div class="portal-panel">
+            <div class="portal-panel-head"><h3>Takvimde sıradakiler</h3><small>17.12.2026 tarihinde kontrol edildi</small></div>
+            <div class="portal-events" id="portalEvents"><div class="portal-empty-events">Etkinlikler, kaynak kontrolü tamamlandıktan sonra burada listelenecek.</div></div>
+            <div class="portal-panel-head" style="padding-top:0"><small class="portal-source-note">Etkinlik saatleri ve yerleri organizatör tarafından değiştirilebilir.</small><a href="https://ets.comu.edu.tr/" target="_blank" rel="noopener" style="font-size:10px;font-weight:850;color:#246d9a">Tüm etkinlikler ↗</a></div>
+          </div>
+
+        </div>
+      </section>
+
+      <section class="portal-section" id="akademik">
+        <div class="portal-section-heading">
+          <div><div class="portal-kicker">Önemli tarihler</div><h2>2026–2027 akademik takvim</h2></div>
+          <p>Genel fakülte ve yüksekokul takviminden seçilen tarihler. Bazı birimlerin takvimi farklı olabilir.</p>
+        </div>
+        <div class="portal-calendar-grid">
+          <div class="portal-panel">
+            <div class="portal-panel-head"><h3>Akademik takvim tarihleri</h3><small>En yakın tarih kırmızı</small></div>
+            <div class="portal-timeline" id="portalTimeline"><div class="portal-empty-events">Akademik takvim verisi yükleniyor…</div></div>
+          </div>
+          <div class="portal-calendar-side"><div class="portal-panel portal-info-card portal-info-emphasis"><h3>Resmî akademik takvim</h3><p>Takvim verileri doğrulandıktan sonra burada gösterilir. Birimine özel farklılıklar için resmî takvimi kontrol et.</p><a class="portal-button portal-button-primary" href="https://ogrenciisleri.comu.edu.tr/akademik-takvim-r10.html" target="_blank" rel="noopener">Takvimi aç ↗</a></div></div>
+        </div>
+      </section>
+
+      <section class="portal-section" id="dersler">
+        <div class="portal-section-heading"><div><div class="portal-kicker">Bölümlere göre</div><h2>Ders programları</h2></div><p>Bölüm adları başlangıç için düzenlenebilir başlıklardır. Gerçek bölüm adlarını ve doğrulanmış programları site_data.json dosyasından güncelleyebilirsin.</p></div>
+        <div class="portal-department-grid" id="portalDepartments"><div class="portal-empty-events">Bölüm listesi yükleniyor…</div></div>
+      </section>
+
+      <section class="portal-section" id="kampus">
+        <div class="portal-map-banner">
+          <div><h2>3B Bina Rehberi</h2><p>Bina modeli ayrı ekranda açılır. Mevcut şema örnektir; gerçek bina ve oda konumlarıyla doğrulanana kadar yön bulma amacıyla kullanılmamalıdır.</p></div>
+          <button class="portal-button" type="button" data-open-map>3B rehberi başlat <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <section class="portal-section" id="diger-linkler">
+        <div class="portal-section-heading"><div><div class="portal-kicker">Resmî bağlantılar</div><h2>Faydalı servisler</h2></div><p>Üniversitenin ana sayfasında listelenen dijital servisler.</p></div>
+        <div class="portal-quick-grid">
+          <a class="portal-quick-card searchable" data-search="öğrenci e posta mail" href="https://ogr.comu.edu.tr/" target="_blank" rel="noopener"><span class="portal-quick-icon">@</span><strong>Öğrenci e-postası</strong><small>Kurumsal öğrenci e-posta hesabı</small></a>
+          <a class="portal-quick-card searchable" data-search="tek hesap şifre parola eduroam" href="https://hesap.comu.edu.tr/" target="_blank" rel="noopener"><span class="portal-quick-icon">⌁</span><strong>ÇOMÜ Tek Hesap</strong><small>Hesap ve parola işlemleri</small></a>
+          <a class="portal-quick-card searchable" data-search="kampüs 724 güvenlik acil iletişim" href="https://kampus724.comu.edu.tr/" target="_blank" rel="noopener"><span class="portal-quick-icon">24</span><strong>Kampüs 7/24</strong><small>Kampüs iletişim ve güvenlik</small></a>
+          <a class="portal-quick-card searchable" data-search="telefon rehberi akademik personel iletişim" href="https://rehber.comu.edu.tr/" target="_blank" rel="noopener"><span class="portal-quick-icon">☎</span><strong>Telefon rehberi</strong><small>Akademik ve idari birimler</small></a>
+          <a class="portal-quick-card searchable" data-search="çomü harita kampüs yerleşke" href="https://harita.comu.edu.tr/" target="_blank" rel="noopener"><span class="portal-quick-icon">⌖</span><strong>ÇOMÜ harita</strong><small>Resmî yerleşke ve konum bilgileri</small></a>
+          <a class="portal-quick-card searchable" data-search="destek sistemi bilgi işlem talep yardım" href="https://destek.comu.edu.tr/" target="_blank" rel="noopener"><span class="portal-quick-icon">?</span><strong>Destek sistemi</strong><small>Teknik destek ve talepler</small></a>
+        </div>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      <div class="portal-footer-inner">
+        <div><strong>ÇOMÜ Kampüs Pusulası</strong><p>Öğrencilerin resmî bağlantılara ve kampüs bilgilerine daha kolay ulaşması için hazırlanmış bağımsız yardımcı arayüzdür. Çanakkale Onsekiz Mart Üniversitesi'nin resmî web sitesi değildir. Resmî işlemlerde üniversitenin sistemleri ve duyuruları esas alınmalıdır.</p><p class="portal-source-note">Etkinlik, akademik takvim ve bölüm programları site_data.json dosyasından yüklenir. Bu dosya, kaynakları kontrol eden Python betiğin tarafından güncellenebilir.</p></div>
+        <div class="portal-footer-links"><a href="https://comu.edu.tr/" target="_blank" rel="noopener">ÇOMÜ ana sayfa ↗</a><a href="https://ets.comu.edu.tr/" target="_blank" rel="noopener">Etkinlik sistemi ↗</a><a href="https://ogrenciisleri.comu.edu.tr/" target="_blank" rel="noopener">Öğrenci İşleri ↗</a></div>
+      </div>
+    </footer>
+  </div>
+</div>
+
+<div id="mapPortal" aria-label="3B bina rehberi">
+  <button class="map-back-button" type="button" id="mapBackButton"><span aria-hidden="true">←</span> Portal ana sayfası</button>
+  <div class="map-disclaimer">Bilgi: Bu, örnek bir 3B bina şemasıdır. Gerçek bina, oda ve personel konumları için doğrulanmış ÇOMÜ krokisi gerekir.</div>
+
+
+  <!-- Yükleme Ekranı -->
+  <div class="loader" id="loader" role="status">
+    <span class="loader-ring"></span>
+    <p>3B Kampüs Haritası Hazırlanıyor...</p>
+  </div>
+  <script>
+    setTimeout(function () {
+      var l = document.getElementById('loader');
+      if (l && !l.classList.contains('hide')) {
+        l.querySelector('p').textContent = 'Harita yüklenemedi. İnternet bağlantınızı kontrol edip yenileyin.';
+      }
+    }, 15000);
+  </script>
+
+  <!-- Üst Arama ve Kategori Paneli -->
   <div class="top-ui">
-    <div class="search-box">
-      <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-      </svg>
-      <input type="text" id="searchInput" placeholder="Hoca adı, derslik veya birim ara..." autocomplete="off" />
-      <button class="clear-btn" id="clearBtn" title="Temizle">✕</button>
+    <div class="search-card glass-panel">
+      <div class="brand-row">
+        <div class="brand-left">
+          <span class="logo" aria-hidden="true">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 21h18M5 21V8l7-4 7 4v13M9 21v-5h6v5M9 11h.01M15 11h.01"></path>
+            </svg>
+          </span>
+          <div>
+            <div class="brand-title">3B Bina İçi Rehber</div>
+            <div class="brand-sub">Örnek bina modeli • gerçek kroki değildir</div>
+          </div>
+        </div>
+        <span class="live-pill">Örnek Model</span>
+      </div>
+
+      <div class="search-box">
+        <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="text" id="searchInput" placeholder="Hoca adı, derslik veya birim ara (örn: Ahmet, D-201)..." autocomplete="off" />
+        <button class="clear-btn" id="clearBtn" title="Temizle" aria-label="Aramayı temizle">✕</button>
+      </div>
     </div>
 
     <div class="chips-row" id="chipsRow">
       <button class="chip active" data-filter="all">Tümü</button>
-      <button class="chip" data-filter="akademik"><span class="dot" style="background:#dc2626"></span>Hocalar (Kırmızı)</button>
-      <button class="chip" data-filter="derslik"><span class="dot" style="background:#2563eb"></span>Derslikler (Mavi)</button>
-      <button class="chip" data-filter="spor"><span class="dot" style="background:#059669"></span>Spor Salonu (Yeşil)</button>
+      <button class="chip" data-filter="akademik"><span class="dot" style="background:#dc2626"></span>Hocalar</button>
+      <button class="chip" data-filter="derslik"><span class="dot" style="background:#2563eb"></span>Derslikler</button>
+      <button class="chip" data-filter="spor"><span class="dot" style="background:#059669"></span>Spor Salonu</button>
       <button class="chip" data-filter="sosyal"><span class="dot" style="background:#d97706"></span>Mola Cafe</button>
     </div>
 
     <div class="results-list" id="resultsList"></div>
   </div>
 
-  <!-- Sağ Kat Seçici -->
-  <div class="floor-panel">
-    <div class="floor-label-hdr">Kat</div>
-    <button class="floor-btn active" data-floor="all">Tümü</button>
-    <button class="floor-btn" data-floor="3">3</button>
-    <button class="floor-btn" data-floor="2">2</button>
-    <button class="floor-btn" data-floor="1">1</button>
+  <!-- Sağ Kontrol Dock'u -->
+  <div class="right-dock glass-panel">
+    <div class="dock-hdr">Kat</div>
+    <button class="dock-btn floor-btn active" data-floor="all" title="Tüm bina">Tümü</button>
+    <button class="dock-btn floor-btn" data-floor="3" title="3. Kat">3</button>
+    <button class="dock-btn floor-btn" data-floor="2" title="2. Kat">2</button>
+    <button class="dock-btn floor-btn" data-floor="1" title="1. Kat">1</button>
+    <span class="dock-sep"></span>
+    <button class="dock-btn theme-btn" id="themeBtn" type="button" aria-pressed="false" title="Gündüz / Gece Modu" aria-label="Gündüz / Gece Modu">
+      <svg class="i-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"></path></svg>
+      <svg class="i-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+    </button>
+    <button class="dock-btn" id="resetDockBtn" type="button" title="Genel Görünüme Dön" aria-label="Genel Görünüme Dön">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5"></path></svg>
+    </button>
   </div>
 
   <!-- Sol Alt Lejant -->
-  <div class="legend-card">
+  <div class="legend-card glass-panel">
     <div class="legend-row"><span class="legend-swatch" style="background:#dc2626"></span>Kırmızı: Hocaların Odaları (3 Kat)</div>
     <div class="legend-row"><span class="legend-swatch" style="background:#2563eb"></span>Mavi: Derslikler (3 Kat)</div>
     <div class="legend-row"><span class="legend-swatch" style="background:#059669"></span>Yeşil: Spor Salonu</div>
+    <div class="legend-row"><span class="legend-swatch" style="background:#d97706"></span>Turuncu: Mola Cafe</div>
   </div>
 
-  <!-- Alt Detay ve Yönlendirme Kartı -->
+  <!-- Alt Detay Kartı -->
   <div class="info-card" id="infoCard">
-    <div class="info-top">
-      <div>
-        <span class="badge" id="cardBadge">-</span>
-        <h3 id="cardTitle">-</h3>
-        <div class="sub" id="cardSub">-</div>
-      </div>
+    <div>
+      <span class="badge" id="cardBadge">-</span>
+      <h3 id="cardTitle">-</h3>
+      <div class="sub" id="cardSub">-</div>
     </div>
     <div class="route-box" id="cardRoute">🧭 -</div>
     <div class="info-actions">
@@ -391,36 +906,31 @@
     import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
     /* =========================================================================
-       1. BİNA & ODA VERİTABANI (Yarın krokiye göre burayı kolayca güncelleyeceğiz)
-       Bloklar:
-       - 'akademik' : Sol kanat (Kırmızı) - x merkezi: -12.5 (Koridor x = -12.5)
-       - 'derslik'  : Orta kanat (Mavi)   - x merkezi: +1.5  (Koridor x = +1.5)
-       - 'spor'     : Sağ bina (Yeşil)    - x merkezi: +17.5
-       - 'sosyal'   : Arka avlu (Mola Cafe)
+       1. BİNA & ODA VERİTABANI (Kroki gelince sadece burası güncellenecek)
     ========================================================================= */
-    const FLOOR_HEIGHT = 3.4;
+    const FLOOR_HEIGHT = 3.5;
 
     const ODALAR = [
       // --- 1. KAT: AKADEMİK BLOK (KIRMIZI) ---
       { id: "A-101", odaNo: "A-101", kat: 1, blok: "akademik", baslik: "Bölüm Sekreterliği", altBaslik: "İdari & Öğrenci Evrak İşleri", x: -15.3, z: 7.2, w: 3.6, d: 4.4, tarif: "Ana girişten sola (Kırmızı Blok) dönün, koridorun sol başında." },
-      { id: "A-102", odaNo: "A-102", kat: 1, blok: "akademik", baslik: "Arş. Gör. Elif Şahin", altBaslik: "Akademik Danışmanlık", x: -15.3, z: 2.0, w: 3.6, d: 4.4, tarif: "1. Kat Kırmızı Blok koridorunun sol tarafında 2. oda." },
-      { id: "A-103", odaNo: "A-103", kat: 1, blok: "akademik", baslik: "Dr. Öğr. Üyesi Mert Demir", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -3.2, w: 3.6, d: 4.4, tarif: "1. Kat Kırmızı Blok koridorunun sol ortasında." },
-      { id: "A-104", odaNo: "A-104", kat: 1, blok: "akademik", baslik: "Doç. Dr. Zeynep Kaya", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -8.2, w: 3.6, d: 4.2, tarif: "1. Kat Kırmızı Blok koridorunun arka sol köşesinde." },
-      { id: "A-105", odaNo: "A-105", kat: 1, blok: "akademik", baslik: "Öğr. Gör. Caner Öztürk", altBaslik: "Uygulama & Proje Odası", x: -10.1, z: 6.8, w: 3.1, d: 5.0, tarif: "1. Kat Kırmızı Blok koridorunun sağ tarafında." },
+      { id: "A-102", odaNo: "A-102", kat: 1, blok: "akademik", baslik: "Akademik Personel Odası", altBaslik: "Akademik Danışmanlık", x: -15.3, z: 2.0, w: 3.6, d: 4.4, tarif: "1. Kat Kırmızı Blok koridorunun sol tarafında 2. oda." },
+      { id: "A-103", odaNo: "A-103", kat: 1, blok: "akademik", baslik: "Öğretim Üyesi Odası", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -3.2, w: 3.6, d: 4.4, tarif: "1. Kat Kırmızı Blok koridorunun sol ortasında." },
+      { id: "A-104", odaNo: "A-104", kat: 1, blok: "akademik", baslik: "Öğretim Üyesi Odası", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -8.2, w: 3.6, d: 4.2, tarif: "1. Kat Kırmızı Blok koridorunun arka sol köşesinde." },
+      { id: "A-105", odaNo: "A-105", kat: 1, blok: "akademik", baslik: "Öğretim Görevlisi Odası", altBaslik: "Uygulama & Proje Odası", x: -10.1, z: 6.8, w: 3.1, d: 5.0, tarif: "1. Kat Kırmızı Blok koridorunun sağ tarafında." },
       { id: "A-106", odaNo: "A-106", kat: 1, blok: "akademik", baslik: "Toplantı Salonu", altBaslik: "Akademik Kurul Odası", x: -10.1, z: -7.5, w: 3.1, d: 5.4, tarif: "1. Kat Kırmızı Blok arka sağ kanatta." },
 
       // --- 2. KAT: AKADEMİK BLOK (KIRMIZI) ---
-      { id: "A-201", odaNo: "A-201", kat: 2, blok: "akademik", baslik: "Prof. Dr. Ahmet Yılmaz", altBaslik: "Bölüm Başkanı", x: -15.3, z: 7.2, w: 3.6, d: 4.4, tarif: "Merdivenle 2. kata çıkın, Kırmızı Blok sol başındaki oda." },
-      { id: "A-202", odaNo: "A-202", kat: 2, blok: "akademik", baslik: "Prof. Dr. Selin Arslan", altBaslik: "Ana Bilim Dalı Başkanı", x: -15.3, z: 2.0, w: 3.6, d: 4.4, tarif: "2. Kat Kırmızı Blok sol koridorda 2. kapı." },
-      { id: "A-203", odaNo: "A-203", kat: 2, blok: "akademik", baslik: "Doç. Dr. Burak Aydın", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -3.2, w: 3.6, d: 4.4, tarif: "2. Kat Kırmızı Blok sol koridorda 3. kapı." },
-      { id: "A-204", odaNo: "A-204", kat: 2, blok: "akademik", baslik: "Dr. Öğr. Üyesi Deniz Koç", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -8.2, w: 3.6, d: 4.2, tarif: "2. Kat Kırmızı Blok arka sol köşede." },
-      { id: "A-205", odaNo: "A-205", kat: 2, blok: "akademik", baslik: "Dr. Öğr. Üyesi Emre Çelik", altBaslik: "Öğretim Üyesi Odası", x: -10.1, z: 6.8, w: 3.1, d: 5.0, tarif: "2. Kat Kırmızı Blok ön sağ tarafta." },
+      { id: "A-201", odaNo: "A-201", kat: 2, blok: "akademik", baslik: "Öğretim Üyesi Odası", altBaslik: "Bölüm Başkanı", x: -15.3, z: 7.2, w: 3.6, d: 4.4, tarif: "Merdivenle 2. kata çıkın, Kırmızı Blok sol başındaki oda." },
+      { id: "A-202", odaNo: "A-202", kat: 2, blok: "akademik", baslik: "Öğretim Üyesi Odası", altBaslik: "Ana Bilim Dalı Başkanı", x: -15.3, z: 2.0, w: 3.6, d: 4.4, tarif: "2. Kat Kırmızı Blok sol koridorda 2. kapı." },
+      { id: "A-203", odaNo: "A-203", kat: 2, blok: "akademik", baslik: "Öğretim Üyesi Odası", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -3.2, w: 3.6, d: 4.4, tarif: "2. Kat Kırmızı Blok sol koridorda 3. kapı." },
+      { id: "A-204", odaNo: "A-204", kat: 2, blok: "akademik", baslik: "Öğretim Üyesi Odası", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -8.2, w: 3.6, d: 4.2, tarif: "2. Kat Kırmızı Blok arka sol köşede." },
+      { id: "A-205", odaNo: "A-205", kat: 2, blok: "akademik", baslik: "Öğretim Üyesi Odası", altBaslik: "Öğretim Üyesi Odası", x: -10.1, z: 6.8, w: 3.1, d: 5.0, tarif: "2. Kat Kırmızı Blok ön sağ tarafta." },
       { id: "A-206", odaNo: "A-206", kat: 2, blok: "akademik", baslik: "Arş. Gör. Odası 2", altBaslik: "Araştırma Görevlileri", x: -10.1, z: -7.5, w: 3.1, d: 5.4, tarif: "2. Kat Kırmızı Blok arka sağ tarafta." },
 
       // --- 3. KAT: AKADEMİK BLOK (KIRMIZI) ---
       { id: "A-301", odaNo: "A-301", kat: 3, blok: "akademik", baslik: "Dekanlık / Üst Yönetim", altBaslik: "Fakülte Yönetimi", x: -15.3, z: 7.2, w: 3.6, d: 4.4, tarif: "Merdivenle 3. kata çıkın, Kırmızı Blok ön sol tarafta." },
-      { id: "A-302", odaNo: "A-302", kat: 3, blok: "akademik", baslik: "Prof. Dr. Hakan Yıldız", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: 2.0, w: 3.6, d: 4.4, tarif: "3. Kat Kırmızı Blok sol koridorda 2. oda." },
-      { id: "A-303", odaNo: "A-303", kat: 3, blok: "akademik", baslik: "Doç. Dr. Melis Güneş", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -3.2, w: 3.6, d: 4.4, tarif: "3. Kat Kırmızı Blok sol koridorda 3. oda." },
+      { id: "A-302", odaNo: "A-302", kat: 3, blok: "akademik", baslik: "Öğretim Üyesi Odası", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: 2.0, w: 3.6, d: 4.4, tarif: "3. Kat Kırmızı Blok sol koridorda 2. oda." },
+      { id: "A-303", odaNo: "A-303", kat: 3, blok: "akademik", baslik: "Öğretim Üyesi Odası", altBaslik: "Öğretim Üyesi Odası", x: -15.3, z: -3.2, w: 3.6, d: 4.4, tarif: "3. Kat Kırmızı Blok sol koridorda 3. oda." },
       { id: "A-304", odaNo: "A-304", kat: 3, blok: "akademik", baslik: "Lisansüstü Çalışma Odası", altBaslik: "Yüksek Lisans & Doktora", x: -15.3, z: -8.2, w: 3.6, d: 4.2, tarif: "3. Kat Kırmızı Blok arka sol köşede." },
       { id: "A-305", odaNo: "A-305", kat: 3, blok: "akademik", baslik: "Seminer Odası", altBaslik: "Sunum & Tez Savunma", x: -10.1, z: 6.8, w: 3.1, d: 5.0, tarif: "3. Kat Kırmızı Blok ön sağ tarafta." },
       { id: "A-306", odaNo: "A-306", kat: 3, blok: "akademik", baslik: "Arşiv & Proje Ofisi", altBaslik: "Bölüm Arşivi", x: -10.1, z: -7.5, w: 3.1, d: 5.4, tarif: "3. Kat Kırmızı Blok arka sağ tarafta." },
@@ -447,28 +957,27 @@
       { id: "D-305", odaNo: "D-305", kat: 3, blok: "derslik", baslik: "Konferans & Sunum Salonu", altBaslik: "Çok Amaçlı Salon", x: -1.4, z: -7.0, w: 3.6, d: 6.2, tarif: "3. Kat Mavi Blok arka sol tarafta." },
 
       // --- SPOR SALONU (YEŞİL) & SOSYAL ALAN ---
-      { id: "SPOR-1", odaNo: "SPOR", kat: 1, blok: "spor", baslik: "Naim Süleymanoğlu Spor Salonu", altBaslik: "Ana Basketbol / Voleybol Sahası & Tribün", x: 17.5, z: 0, w: 14.5, d: 18.5, tarif: "Ana binadan çıkıp sağ yaya yolunu takip edin, doğrudan Spor Salonu girişine ulaşılır." },
-      { id: "CAFE-1", odaNo: "CAFE", kat: 1, blok: "sosyal", baslik: "Mola Cafe & Kantin", altBaslik: "Yiyecek, İçecek ve Dinlenme Alanı", x: -6.0, z: -6.6, w: 4.4, d: 3.8, tarif: "Ana girişten orta köprü holünü geçip doğrudan arka bahçe tarafına çıkın." }
+      { id: "SPOR-1", odaNo: "SPOR", kat: 1, blok: "spor", baslik: "Spor Salonu (Örnek)", altBaslik: "Ana Basketbol / Voleybol Sahası & Tribün", x: 17.5, z: 0, w: 14.5, d: 18.5, tarif: "Ana binadan çıkıp sağ yaya yolunu takip edin, doğrudan Spor Salonu girişine ulaşılır." },
+      { id: "CAFE-1", odaNo: "CAFE", kat: 1, blok: "sosyal", baslik: "Sosyal Alan (Örnek)", altBaslik: "Yiyecek, İçecek ve Dinlenme Alanı", x: -6.0, z: -7.2, w: 4.6, d: 4.0, tarif: "Ana girişten orta köprü holünü geçip doğrudan arka avlu tarafına çıkın." }
     ];
 
     const BLOK_META = {
-      akademik: { ad: "Akademik Blok (Kırmızı)", renk: 0xef4444, acikRenk: 0xfca5a5, kenar: 0x991b1b, vurgu: 0xfacc15 },
-      derslik:  { ad: "Derslik Bloğu (Mavi)",    renk: 0x3b82f6, acikRenk: 0x93c5fd, kenar: 0x1e40af, vurgu: 0xfacc15 },
-      spor:     { ad: "Spor Salonu (Yeşil)",     renk: 0x10b981, acikRenk: 0x6ee7b7, kenar: 0x065f46, vurgu: 0xfacc15 },
-      sosyal:   { ad: "Sosyal Alan",             renk: 0xf59e0b, acikRenk: 0xfde68a, kenar: 0x92400e, vurgu: 0xfacc15 }
+      akademik: { ad: "Akademik Blok (Kırmızı)", renk: 0xe11d48, kenar: 0x881337 },
+      derslik:  { ad: "Derslik Bloğu (Mavi)",    renk: 0x2563eb, kenar: 0x1e3a8a },
+      spor:     { ad: "Spor Salonu (Yeşil)",     renk: 0x10b981, kenar: 0x065f46 },
+      sosyal:   { ad: "Sosyal Alan",             renk: 0xf59e0b, kenar: 0x92400e }
     };
 
     /* =========================================================================
-       2. THREE.JS SAHNE, IŞIK VE KAMERA KURULUMU
+       2. SAHNE, KAMERA, RENDERER VE IŞIK KURULUMU
     ========================================================================= */
     const container = document.getElementById('canvas-container');
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0xe8eef5);
-    scene.fog = new THREE.Fog(0xe8eef5, 65, 145);
+    scene.fog = new THREE.Fog(0xd9eaf5, 85, 240);
 
-    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 300);
-    const defaultCamPos = new THREE.Vector3(4, 34, 42);
-    const defaultTarget = new THREE.Vector3(2, 2, 0);
+    const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 700);
+    const defaultCamPos = new THREE.Vector3(6, 33, 44);
+    const defaultTarget = new THREE.Vector3(2, 2.5, 0);
     camera.position.copy(defaultCamPos);
 
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -476,6 +985,8 @@
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
     container.appendChild(renderer.domElement);
 
     const labelRenderer = new CSS2DRenderer();
@@ -487,111 +998,225 @@
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
-    controls.dampingFactor = 0.07;
-    controls.maxPolarAngle = Math.PI / 2.15;
+    controls.dampingFactor = 0.065;
+    controls.maxPolarAngle = Math.PI / 2.12;
     controls.minDistance = 8;
-    controls.maxDistance = 85;
+    controls.maxDistance = 95;
     controls.target.copy(defaultTarget);
 
-    // Doğal Mimari Stüdyo Aydınlatması
-    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 1.1);
-    hemiLight.position.set(0, 40, 0);
+    // Doğal Mimari Aydınlatma
+    const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0xcfd9c4, 1.05);
+    hemiLight.position.set(0, 50, 0);
     scene.add(hemiLight);
 
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.35);
-    sunLight.position.set(28, 48, 30);
+    const sunLight = new THREE.DirectionalLight(0xfff1d6, 1.65);
+    sunLight.position.set(34, 54, 34);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 2048;
     sunLight.shadow.mapSize.height = 2048;
     sunLight.shadow.camera.near = 10;
-    sunLight.shadow.camera.far = 130;
-    const d = 40;
-    sunLight.shadow.camera.left = -d;
-    sunLight.shadow.camera.right = d;
-    sunLight.shadow.camera.top = d;
-    sunLight.shadow.camera.bottom = -d;
+    sunLight.shadow.camera.far = 160;
+    const shadowBound = 46;
+    sunLight.shadow.camera.left = -shadowBound;
+    sunLight.shadow.camera.right = shadowBound;
+    sunLight.shadow.camera.top = shadowBound;
+    sunLight.shadow.camera.bottom = -shadowBound;
     sunLight.shadow.bias = -0.0005;
     scene.add(sunLight);
 
+    // Hafif karşı dolgu ışığı (gölgelerin çok kararmasını engeller)
+    const fillLight = new THREE.DirectionalLight(0xbfdbfe, 0.35);
+    fillLight.position.set(-30, 22, -28);
+    scene.add(fillLight);
+
     /* =========================================================================
-       3. ÇEVRE, YOLLAR, AĞAÇLAR VE ANA GİRİŞ (Fotoğraftaki Yerleşim)
+       3. ORTAK YARDIMCILAR (Tema Materyalleri, Parlama & Sabit Tohumlu Rastgelelik)
     ========================================================================= */
+    const themedMats = []; // [material, dayHex, nightHex]
+    const glowMats = [];   // [material, dayIntensity, nightIntensity]
+
+    const std = (color, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra });
+    const themedMat = (day, night, extra = {}) => {
+      const m = std(day, extra);
+      themedMats.push([m, day, night]);
+      return m;
+    };
+    const put = (geo, mat, x, y, z, cast = false, parent = scene) => {
+      const m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      m.castShadow = cast;
+      m.receiveShadow = true;
+      parent.add(m);
+      return m;
+    };
+
+    let seed = 17;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+    /* =========================================================================
+       4. ZENGİN KAMPÜS ÇEVRESİ (Çim, Taş Avlu, Yol, Ağaçlar, Lambalar, Araçlar)
+    ========================================================================= */
+    let entranceRingOuter = null;
+
     function buildEnvironment() {
-      // Geniş Kampüs Zemini
-      const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(200, 200),
-        new THREE.MeshStandardMaterial({ color: 0xdce5ef, roughness: 0.95 })
-      );
-      ground.rotation.x = -Math.PI / 2;
-      ground.position.y = -0.08;
-      ground.receiveShadow = true;
-      scene.add(ground);
+      const flat = (geo, mat, x, y, z) => {
+        const m = put(geo, mat, x, y, z);
+        m.rotation.x = -Math.PI / 2;
+        return m;
+      };
 
-      // Yeşil Çim Alanları (Arka & Sağ kısım)
-      const grassMat = new THREE.MeshStandardMaterial({ color: 0xbbe0c5, roughness: 0.9 });
-      const backGrass = new THREE.Mesh(new THREE.BoxGeometry(62, 0.08, 16), grassMat);
-      backGrass.position.set(4, -0.03, -20);
-      backGrass.receiveShadow = true;
-      scene.add(backGrass);
+      // Geniş çim zemin (ufukta sise karışır)
+      flat(new THREE.PlaneGeometry(700, 700), themedMat(0xbcdcae, 0x18302a, { roughness: 0.95 }), 0, -0.1, 0);
 
-      // Ön Kampüs Yolu (Fotoğraftaki ana cadde)
-      const road = new THREE.Mesh(
-        new THREE.BoxGeometry(80, 0.08, 5.5),
-        new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.9 })
-      );
-      road.position.set(4, -0.03, 17.5);
-      road.receiveShadow = true;
-      scene.add(road);
-
-      // Yaya Kaldırımı ve Avlu Betonu
-      const plaza = new THREE.Mesh(
-        new THREE.BoxGeometry(56, 0.1, 29),
-        new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.85 })
-      );
-      plaza.position.set(4, -0.02, 1.5);
-      plaza.receiveShadow = true;
-      scene.add(plaza);
-
-      // Dekoratif Minimal Ağaçlar (Fotoğraftaki mavi blok önündeki ağaç sırası)
-      const treePositions = [
-        [-9.5, 13.4], [-6.8, 13.4], [-3.2, 13.4], [0.2, 13.4], [3.5, 13.4],
-        [-21, 7], [-21, -2], [-21, -9], [28, 12], [28, -9]
-      ];
-      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x785a46 });
-      const leafMat = new THREE.MeshStandardMaterial({ color: 0x4d9a6a, roughness: 0.8 });
-
-      treePositions.forEach(([tx, tz]) => {
-        const tree = new THREE.Group();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 1.3, 8), trunkMat);
-        trunk.position.y = 0.65;
-        trunk.castShadow = true;
-        const crown = new THREE.Mesh(new THREE.DodecahedronGeometry(1.05, 1), leafMat);
-        crown.position.y = 2.0;
-        crown.castShadow = true;
-        tree.add(trunk, crown);
-        tree.position.set(tx, 0, tz);
-        scene.add(tree);
+      // Yumuşak tonlu çim adaları
+      const patchMat = themedMat(0xa5cf95, 0x1e3c33, { roughness: 0.95 });
+      [[-32, -22, 8], [38, -18, 10], [-4, -25, 11], [18, -28, 9], [-36, 10, 7]].forEach(([x, z, r]) => {
+        flat(new THREE.CircleGeometry(r, 36), patchMat, x, -0.06, z);
       });
 
-      // Ana Giriş Noktası (QR Konumu)
-      const entrancePin = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.7, 0.7, 0.22, 24),
-        new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0284c7, emissiveIntensity: 0.35 })
-      );
-      entrancePin.position.set(-6.0, 0.12, 12.2);
-      scene.add(entrancePin);
+      // Sıcak taş kampüs avlusu, kaldırım ve asfalt ana cadde
+      const stone = themedMat(0xece6da, 0x2c3648, { roughness: 0.85 });
+      const curb = themedMat(0xd6cfc2, 0x3b475c, { roughness: 0.8 });
+      put(new THREE.BoxGeometry(58, 0.14, 30.5), stone, 4, -0.02, 1.5);
+      put(new THREE.BoxGeometry(150, 0.14, 2.8), stone, 4, -0.02, 18.4);
+      put(new THREE.BoxGeometry(150, 0.18, 0.25), curb, 4, 0.0, 19.8);
+      put(new THREE.BoxGeometry(150, 0.1, 6.6), themedMat(0x475569, 0x151c28, { roughness: 0.9 }), 4, -0.04, 23.1);
 
+      // Yol şeritleri & yaya geçidi
+      const paint = std(0xf8fafc, { roughness: 0.7 });
+      for (let x = -66; x < 74; x += 5.4) {
+        if (Math.abs(x + 6) < 4.5) continue; // Yaya geçidi üzerinde orta çizgi olmasın
+        put(new THREE.BoxGeometry(2.5, 0.02, 0.16), paint, x, 0.02, 23.1);
+      }
+      for (let k = 0; k < 6; k++) {
+        put(new THREE.BoxGeometry(0.62, 0.02, 5.8), paint, -6 + (k - 2.5) * 1.15, 0.02, 23.1);
+      }
+
+      // Ana giriş meydanı (dairesel karşılama alanı)
+      flat(new THREE.CircleGeometry(3.3, 48), themedMat(0xd8e8f8, 0x223354), -6, 0.06, 12.6);
+      entranceRingOuter = flat(new THREE.RingGeometry(3.3, 3.62, 48), themedMat(0x60a5fa, 0x38bdf8), -6, 0.07, 12.6);
+
+      // Girişi çerçeveleyen budanmış peyzaj çitleri
+      const hedge = themedMat(0x4b8f59, 0x16362c, { roughness: 0.9 });
+      put(new THREE.BoxGeometry(14.5, 0.85, 0.95), hedge, -17.2, 0.45, 16.0, true);
+      put(new THREE.BoxGeometry(33.0, 0.85, 0.95), hedge, 14.5, 0.45, 16.0, true);
+
+      // Stilize kampüs ağaçları (yapraklı + çam karışımı)
+      const trunkGeo = new THREE.CylinderGeometry(0.14, 0.23, 1.5, 6);
+      const crownGeo = new THREE.IcosahedronGeometry(1.22, 1);
+      const pineGeo = new THREE.ConeGeometry(1.15, 3.1, 7);
+      const trunkMat = std(0x7c5c46, { roughness: 0.9 });
+      const leafMats = [
+        themedMat(0x5da86d, 0x1c4a3a, { flatShading: true, roughness: 0.85 }),
+        themedMat(0x7ec06b, 0x24543a, { flatShading: true, roughness: 0.85 })
+      ];
+      const pineMat = themedMat(0x3c855b, 0x143b30, { flatShading: true, roughness: 0.85 });
+
+      function addTree(x, z, sc, isPine) {
+        const g = new THREE.Group();
+        const t = new THREE.Mesh(trunkGeo, trunkMat);
+        t.position.y = 0.75;
+        t.castShadow = true;
+        const c = new THREE.Mesh(isPine ? pineGeo : crownGeo, isPine ? pineMat : leafMats[(rnd() * 2) | 0]);
+        c.position.y = isPine ? 2.95 : 2.35;
+        c.castShadow = true;
+        g.add(t, c);
+        g.scale.setScalar(sc);
+        g.position.set(x, 0, z);
+        scene.add(g);
+      }
+
+      // Bina çevresinde özenli peyzaj ağaçları
+      [
+        [-21.5, 8], [-21.5, 0], [-21.5, -8], [-22.5, 14],
+        [29, 12], [29, 2], [29, -8], [31, -13], [-24, -14]
+      ].forEach(([x, z]) => addTree(x, z, 0.95 + rnd() * 0.28, false));
+
+      // Arka ve çevre park ağaçları
+      for (let i = 0, count = 0; count < 68 && i < 900; i++) {
+        const x = -78 + rnd() * 156;
+        const z = -66 + rnd() * 108;
+        if (x > -27 && x < 36 && z > -16 && z < 28) continue;
+        if (z > 16.5 && z < 28.5) continue; // Caddeyi boş bırak
+        addTree(x, z, 0.82 + rnd() * 0.85, rnd() > 0.6);
+        count++;
+      }
+
+      // Sokak lambaları (Gece sıcak ışıkla parlar)
+      const lampMat = std(0xfff6d6, { emissive: 0xffd27d, emissiveIntensity: 0.12, roughness: 0.3 });
+      glowMats.push([lampMat, 0.12, 2.5]);
+      const poleMat = std(0x334155, { roughness: 0.45, metalness: 0.4 });
+      const poleGeo = new THREE.CylinderGeometry(0.06, 0.09, 3.6, 8);
+      const headGeo = new THREE.SphereGeometry(0.24, 12, 10);
+
+      const addLamp = (x, z) => {
+        put(poleGeo, poleMat, x, 1.8, z, true);
+        put(headGeo, lampMat, x, 3.72, z);
+      };
+      for (let x = -56; x <= 66; x += 10) addLamp(x, 17.5);
+      [-14, -1.5, 10.5, 23.5].forEach(x => addLamp(x, 14.5));
+
+      // Kampüs ahşap bankları
+      const wood = std(0x9a6b44, { roughness: 0.75 });
+      const legMat = std(0x334155, { roughness: 0.5 });
+      [[-13.5, 13.4], [1.5, 13.4], [11.5, 13.4]].forEach(([x, z]) => {
+        put(new THREE.BoxGeometry(1.9, 0.1, 0.52), wood, x, 0.48, z, true);
+        put(new THREE.BoxGeometry(1.9, 0.42, 0.08), wood, x, 0.78, z - 0.24, true);
+        put(new THREE.BoxGeometry(0.1, 0.48, 0.44), legMat, x - 0.75, 0.24, z);
+        put(new THREE.BoxGeometry(0.1, 0.48, 0.44), legMat, x + 0.75, 0.24, z);
+      });
+
+      // Mola Cafe şemsiyeli dış oturma alanı
+      const umbrellaMat = std(0xf59e0b, { roughness: 0.6 });
+      const tableMat = std(0xf8fafc, { roughness: 0.5 });
+      [[-8.2, -10.8], [-5.8, -11.4], [-3.6, -10.8]].forEach(([x, z]) => {
+        put(new THREE.CylinderGeometry(0.55, 0.55, 0.08, 16), tableMat, x, 0.72, z, true);
+        put(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 8), poleMat, x, 1.1, z);
+        put(new THREE.ConeGeometry(1.25, 0.45, 8), umbrellaMat, x, 2.35, z, true);
+      });
+
+      // Ana yolda minimalist araçlar (Gece farları yanar)
+      const headLightMat = std(0xfffbeb, { emissive: 0xfef08a, emissiveIntensity: 0.05 });
+      const tailLightMat = std(0xef4444, { emissive: 0xef4444, emissiveIntensity: 0.05 });
+      glowMats.push([headLightMat, 0.05, 2.2], [tailLightMat, 0.05, 1.8]);
+
+      [
+        [-34, 24.4, 0xe8b04a, 1],
+        [-14, 21.6, 0x3b6ea8, -1],
+        [20, 24.4, 0xe2e8f0, 1],
+        [44, 21.6, 0x334155, -1]
+      ].forEach(([x, z, col, dir]) => {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.56, 1.18), std(col, { roughness: 0.35, metalness: 0.35 }));
+        body.position.y = 0.42; body.castShadow = true;
+        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.44, 1.0), std(0xcbd5e1, { roughness: 0.2, metalness: 0.2 }));
+        cabin.position.set(-0.12 * dir, 0.88, 0); cabin.castShadow = true;
+        const hl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.9), headLightMat);
+        hl.position.set(1.31 * dir, 0.44, 0);
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, 0.9), tailLightMat);
+        tl.position.set(-1.31 * dir, 0.44, 0);
+        g.add(body, cabin, hl, tl);
+        g.position.set(x, 0, z);
+        scene.add(g);
+      });
+
+      // Ana Giriş (Buradasınız) İşaretçisi
+      const pin = put(
+        new THREE.CylinderGeometry(0.72, 0.72, 0.24, 28),
+        std(0x0ea5e9, { emissive: 0x0284c7, emissiveIntensity: 0.55, roughness: 0.3 }),
+        -6.0, 0.2, 12.6
+      );
       const entDiv = document.createElement('div');
       entDiv.className = 'entrance-label';
       entDiv.textContent = '📍 Ana Giriş (Buradasınız)';
       const entLabel = new CSS2DObject(entDiv);
-      entLabel.position.set(0, 1.4, 0);
-      entrancePin.add(entLabel);
+      entLabel.position.set(0, 1.55, 0);
+      pin.add(entLabel);
     }
     buildEnvironment();
 
     /* =========================================================================
-       4. 3 KATLI H-BİNA VE SPOR SALONU İNŞASI
+       5. CAM CEPHELİ 3 KATLI H-BİNA VE SPOR SALONU İNŞASI
     ========================================================================= */
     const floorGroups = { 1: new THREE.Group(), 2: new THREE.Group(), 3: new THREE.Group() };
     const roofGroup = new THREE.Group();
@@ -610,141 +1235,202 @@
       blockLabels.push({ obj, div });
     }
 
-    createBlockBadge("🔴 Akademik Blok (Hocalar • 3 Kat)", "akademik", -12.8, 12.4, 0);
-    createBlockBadge("🔵 Derslik Bloğu (3 Kat)", "derslik", 1.5, 12.4, 0);
-    createBlockBadge("🟢 Spor Salonu", "spor", 17.5, 10.6, 0);
-    createBlockBadge("☕ Mola Cafe", "sosyal", -6.0, 3.6, -6.6);
+    createBlockBadge("🔴 Akademik Blok • 3 Kat", "akademik", -12.9, 13.0, 0);
+    createBlockBadge("🔵 Derslik Bloğu • 3 Kat", "derslik", 1.5, 13.0, 0);
+    createBlockBadge("🟢 Spor Salonu", "spor", 17.5, 10.8, 0);
+    createBlockBadge("☕ Mola Cafe", "sosyal", -6.0, 4.2, -7.2);
 
-    // Her Kat İçin Tabliye (Zemin) ve Koridor Yapısı
+    // Mimari Cam Cephe & Döşeme Materyalleri
+    const glassMat = new THREE.MeshStandardMaterial({
+      color: 0xaad6f5,
+      roughness: 0.08,
+      metalness: 0.22,
+      transparent: true,
+      opacity: 0.17,
+      depthWrite: false,
+      emissive: 0xffd9a0,
+      emissiveIntensity: 0
+    });
+    glowMats.push([glassMat, 0, 0.28]);
+
+    const slabMat = themedMat(0xf7f4ee, 0x334155, { roughness: 0.7 });
+    const frameMat = themedMat(0x475569, 0x1e293b, { roughness: 0.45, metalness: 0.4 });
+    const postGeo = new THREE.BoxGeometry(0.11, FLOOR_HEIGHT - 0.3, 0.11);
+
+    function buildWing(grp, baseY, cx, cz, w, d, accentHex, addGlass = true) {
+      const h = FLOOR_HEIGHT - 0.3;
+      const y0 = baseY + 0.28;
+
+      // Dış renkli mimari silme şeridi + ana kat tabliyesi
+      const band = new THREE.Mesh(
+        new THREE.BoxGeometry(w + 0.34, 0.32, d + 0.34),
+        std(accentHex, { roughness: 0.48 })
+      );
+      band.position.set(cx, baseY + 0.11, cz);
+      band.castShadow = true; band.receiveShadow = true;
+      grp.add(band);
+
+      const slab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.28, d), slabMat);
+      slab.position.set(cx, baseY + 0.15, cz);
+      slab.castShadow = true; slab.receiveShadow = true;
+      grp.add(slab);
+
+      if (!addGlass) return;
+
+      // Yarı saydam 4 cephe cam giydirme
+      [
+        [w, 0.06, cx, cz - d / 2],
+        [w, 0.06, cx, cz + d / 2],
+        [0.06, d, cx - w / 2, cz],
+        [0.06, d, cx + w / 2, cz]
+      ].forEach(([ww, dd, x, z]) => {
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(ww, h, dd), glassMat);
+        pane.position.set(x, y0 + h / 2, z);
+        grp.add(pane);
+      });
+
+      // Dikey çelik doğrama dikmeleri
+      const addPost = (x, z) => {
+        const p = new THREE.Mesh(postGeo, frameMat);
+        p.position.set(x, y0 + h / 2, z);
+        grp.add(p);
+      };
+      for (let x = cx - w / 2; x <= cx + w / 2 + 0.01; x += 2.4) {
+        addPost(x, cz - d / 2);
+        addPost(x, cz + d / 2);
+      }
+      for (let z = cz - d / 2 + 2.2; z < cz + d / 2; z += 2.2) {
+        addPost(cx - w / 2, z);
+        addPost(cx + w / 2, z);
+      }
+    }
+
     [1, 2, 3].forEach((kat) => {
       const baseY = (kat - 1) * FLOOR_HEIGHT;
       const grp = floorGroups[kat];
 
-      const slabMatRed = new THREE.MeshStandardMaterial({ color: 0xfef2f2, roughness: 0.7 });
-      const slabMatBlue = new THREE.MeshStandardMaterial({ color: 0xeff6ff, roughness: 0.7 });
-      const bridgeMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.7 });
+      buildWing(grp, baseY, -12.9, 0, 9.6, 22.0, 0xb91c1c, true);
+      buildWing(grp, baseY, 1.5, 0, 10.6, 21.4, 0x1d4ed8, true);
+      buildWing(grp, baseY, -5.8, 0, 6.2, 6.2, 0x64748b, false);
 
-      // 1) Kırmızı Kanat (Sol - Akademik) Tabliyesi + Fotoğraftaki uç çıkıntılar
-      const redMain = new THREE.Mesh(new THREE.BoxGeometry(9.6, 0.25, 22.0), slabMatRed);
-      redMain.position.set(-12.9, baseY + 0.12, 0);
-      redMain.castShadow = true; redMain.receiveShadow = true;
-      grp.add(redMain);
+      // Köprü ön/arka cam korkuluğu
+      const bridgeGlass = new THREE.Mesh(new THREE.BoxGeometry(5.6, FLOOR_HEIGHT - 0.35, 0.06), glassMat);
+      bridgeGlass.position.set(-5.8, baseY + FLOOR_HEIGHT / 2 + 0.1, 3.1);
+      grp.add(bridgeGlass);
 
-      // Kırmızı Kanat Dış Şerit Vurgusu
-      const redTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(9.75, 0.26, 22.15),
-        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.5 })
+      // Merdiven Çekirdeği (basamak görünümlü)
+      const core = new THREE.Mesh(
+        new THREE.BoxGeometry(2.3, FLOOR_HEIGHT - 0.15, 2.6),
+        new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.38, roughness: 0.5 })
       );
-      redTrim.position.set(-12.9, baseY + 0.08, 0);
-      grp.add(redTrim);
-
-      // 2) Orta Bağlantı Köprüsü (H'nin yatay kolu)
-      const bridge = new THREE.Mesh(new THREE.BoxGeometry(6.2, 0.25, 6.2), bridgeMat);
-      bridge.position.set(-5.8, baseY + 0.12, 0);
-      bridge.castShadow = true; bridge.receiveShadow = true;
-      grp.add(bridge);
-
-      // Merdiven Çekirdeği (Katlar arası bağlantı)
-      const stairCore = new THREE.Mesh(
-        new THREE.BoxGeometry(2.4, FLOOR_HEIGHT - 0.1, 2.6),
-        new THREE.MeshStandardMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.45 })
-      );
-      stairCore.position.set(-6.0, baseY + FLOOR_HEIGHT / 2, 0);
-      grp.add(stairCore);
-
-      // 3) Mavi Kanat (Orta - Derslikler) Tabliyesi
-      const blueMain = new THREE.Mesh(new THREE.BoxGeometry(10.6, 0.25, 21.4), slabMatBlue);
-      blueMain.position.set(1.5, baseY + 0.12, 0);
-      blueMain.castShadow = true; blueMain.receiveShadow = true;
-      grp.add(blueMain);
-
-      // Mavi Kanat Dış Şerit Vurgusu
-      const blueTrim = new THREE.Mesh(
-        new THREE.BoxGeometry(10.75, 0.26, 21.55),
-        new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.5 })
-      );
-      blueTrim.position.set(1.5, baseY + 0.08, 0);
-      grp.add(blueTrim);
+      core.position.set(-6.0, baseY + FLOOR_HEIGHT / 2, 0);
+      grp.add(core);
     });
 
-    // H-Bina Çatı Silueti (Sadece "Tümü" görünümünde hafif saydam görünür)
+    // Parapetli Modern Çatı Silueti
     function buildRoofs() {
-      const roofY = 3 * FLOOR_HEIGHT + 0.2;
-      const redRoofMat = new THREE.MeshStandardMaterial({ color: 0xb91c1c, transparent: true, opacity: 0.26, roughness: 0.6 });
-      const blueRoofMat = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, transparent: true, opacity: 0.26, roughness: 0.6 });
+      const y = 3 * FLOOR_HEIGHT + 0.2;
+      const roofMat = themedMat(0xf4f1ea, 0x263248, { transparent: true, opacity: 0.32, roughness: 0.65 });
 
-      const r1 = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.4, 22.2), redRoofMat);
-      r1.position.set(-12.9, roofY, 0);
-      const r2 = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.4, 21.6), blueRoofMat);
-      r2.position.set(1.5, roofY, 0);
-      const rBridge = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.35, 6.2), new THREE.MeshStandardMaterial({ color: 0x475569, transparent: true, opacity: 0.25 }));
-      rBridge.position.set(-5.8, roofY, 0);
+      [[-12.9, 22.0, 9.6, 0xb91c1c], [1.5, 21.4, 10.6, 0x1d4ed8]].forEach(([cx, d, w, edgeCol]) => {
+        const r = new THREE.Mesh(new THREE.BoxGeometry(w + 0.34, 0.38, d + 0.34), roofMat);
+        r.position.set(cx, y, 0);
+        const edge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(r.geometry),
+          new THREE.LineBasicMaterial({ color: edgeCol })
+        );
+        edge.position.copy(r.position);
+        roofGroup.add(r, edge);
+      });
 
-      roofGroup.add(r1, r2, rBridge);
+      const rb = new THREE.Mesh(
+        new THREE.BoxGeometry(6.0, 0.34, 6.2),
+        themedMat(0x94a3b8, 0x334155, { transparent: true, opacity: 0.25 })
+      );
+      rb.position.set(-5.8, y, 0);
+      roofGroup.add(rb);
     }
     buildRoofs();
 
-    // Yeşil Spor Salonu (Basketbol sahası + yarı açık mimari çatı kirişleri)
+    // Yeşil Spor Salonu (Parke Basketbol Sahası + Cam Duvarlar + Çatı Kirişleri)
     function buildSportsHall() {
-      // Zemin Tabanı
       const base = new THREE.Mesh(
-        new THREE.BoxGeometry(16.0, 0.3, 20.0),
-        new THREE.MeshStandardMaterial({ color: 0x059669, roughness: 0.6 })
+        new THREE.BoxGeometry(16.2, 0.34, 20.2),
+        std(0x059669, { roughness: 0.55 })
       );
-      base.position.set(17.5, 0.15, 0);
+      base.position.set(17.5, 0.17, 0);
       base.castShadow = true; base.receiveShadow = true;
       sporGroup.add(base);
 
-      // Parke Saha Zemini
+      // Parke saha
       const court = new THREE.Mesh(
         new THREE.BoxGeometry(13.6, 0.08, 17.6),
-        new THREE.MeshStandardMaterial({ color: 0xe6b87d, roughness: 0.55 })
+        std(0xe3b274, { roughness: 0.45 })
       );
-      court.position.set(17.5, 0.32, 0);
+      court.position.set(17.5, 0.35, 0);
       court.receiveShadow = true;
       sporGroup.add(court);
 
-      // Saha Çizgileri (Orta çizgi & çember)
+      // Basketbol saha çizgileri
       const lineMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-      const midLine = new THREE.Mesh(new THREE.PlaneGeometry(13.0, 0.18), lineMat);
-      midLine.rotation.x = -Math.PI / 2;
-      midLine.position.set(17.5, 0.38, 0);
-      sporGroup.add(midLine);
+      const addCourtLine = (w, h, x, z) => {
+        const l = new THREE.Mesh(new THREE.PlaneGeometry(w, h), lineMat);
+        l.rotation.x = -Math.PI / 2;
+        l.position.set(x, 0.4, z);
+        sporGroup.add(l);
+      };
+      addCourtLine(12.6, 0.16, 17.5, 0);     // Orta çizgi
+      addCourtLine(12.6, 0.14, 17.5, 8.2);   // Ön çizgi
+      addCourtLine(12.6, 0.14, 17.5, -8.2);  // Arka çizgi
+      addCourtLine(0.14, 16.4, 11.2, 0);     // Sol kenar
+      addCourtLine(0.14, 16.4, 23.8, 0);     // Sağ kenar
 
-      const centerRing = new THREE.Mesh(new THREE.RingGeometry(1.7, 1.9, 32), lineMat);
+      const centerRing = new THREE.Mesh(new THREE.RingGeometry(1.65, 1.85, 32), lineMat);
       centerRing.rotation.x = -Math.PI / 2;
-      centerRing.position.set(17.5, 0.38, 0);
+      centerRing.position.set(17.5, 0.4, 0);
       sporGroup.add(centerRing);
 
-      // Yarı Saydam Yeşil Salon Duvarları
+      // Yarı saydam yeşil cephe duvarları
       const wallMat = new THREE.MeshStandardMaterial({
         color: 0x10b981,
         transparent: true,
-        opacity: 0.24,
-        roughness: 0.4
+        opacity: 0.2,
+        roughness: 0.3,
+        depthWrite: false,
+        emissive: 0x34d399,
+        emissiveIntensity: 0
       });
-      const wallH = 7.4;
-      const wLeft = new THREE.Mesh(new THREE.BoxGeometry(0.35, wallH, 20.0), wallMat);
-      wLeft.position.set(9.7, wallH / 2 + 0.3, 0);
-      const wRight = new THREE.Mesh(new THREE.BoxGeometry(0.35, wallH, 20.0), wallMat);
-      wRight.position.set(25.3, wallH / 2 + 0.3, 0);
-      const wBack = new THREE.Mesh(new THREE.BoxGeometry(16.0, wallH, 0.35), wallMat);
-      wBack.position.set(17.5, wallH / 2 + 0.3, -9.85);
+      glowMats.push([wallMat, 0, 0.18]);
+
+      const wallH = 7.6;
+      const wLeft = new THREE.Mesh(new THREE.BoxGeometry(0.32, wallH, 20.0), wallMat);
+      wLeft.position.set(9.6, wallH / 2 + 0.34, 0);
+      const wRight = new THREE.Mesh(new THREE.BoxGeometry(0.32, wallH, 20.0), wallMat);
+      wRight.position.set(25.4, wallH / 2 + 0.34, 0);
+      const wBack = new THREE.Mesh(new THREE.BoxGeometry(16.0, wallH, 0.32), wallMat);
+      wBack.position.set(17.5, wallH / 2 + 0.34, -9.9);
       sporGroup.add(wLeft, wRight, wBack);
 
-      // Çatı Kirişleri (Üstten bakıldığında içi net görünsün)
-      const trussMat = new THREE.MeshStandardMaterial({ color: 0x047857, roughness: 0.5 });
-      for (let z = -9; z <= 9; z += 3.6) {
-        const beam = new THREE.Mesh(new THREE.BoxGeometry(16.0, 0.32, 0.32), trussMat);
-        beam.position.set(17.5, wallH + 0.45, z);
+      // Çatı çelik kirişleri ve kolonlar
+      const trussMat = std(0x047857, { roughness: 0.45, metalness: 0.3 });
+      for (let z = -9.6; z <= 9.7; z += 3.2) {
+        const beam = new THREE.Mesh(new THREE.BoxGeometry(16.2, 0.34, 0.34), trussMat);
+        beam.position.set(17.5, wallH + 0.5, z);
         beam.castShadow = true;
         sporGroup.add(beam);
+
+        [-7.9, 7.9].forEach(dx => {
+          const col = new THREE.Mesh(new THREE.BoxGeometry(0.34, wallH, 0.34), trussMat);
+          col.position.set(17.5 + dx, wallH / 2 + 0.34, z);
+          col.castShadow = true;
+          sporGroup.add(col);
+        });
       }
     }
     buildSportsHall();
 
     /* =========================================================================
-       5. ODALARI OLUŞTURMA VE SAHNEYE YERLEŞTİRME
+       6. ODALARI OLUŞTURMA VE SAHNEYE YERLEŞTİRME
     ========================================================================= */
     const roomMeshes = {};
     const roomLabels = {};
@@ -754,32 +1440,32 @@
       const meta = BLOK_META[oda.blok];
       const baseY = (oda.kat - 1) * FLOOR_HEIGHT;
       const isSpor = oda.blok === 'spor';
-      const roomHeight = isSpor ? 7.0 : 2.35;
+      const roomHeight = isSpor ? 7.2 : 2.45;
 
       const geo = new THREE.BoxGeometry(oda.w, roomHeight, oda.d);
       const mat = new THREE.MeshStandardMaterial({
         color: meta.renk,
-        roughness: 0.45,
-        metalness: 0.05,
+        roughness: 0.42,
+        metalness: 0.06,
         transparent: true,
-        opacity: isSpor ? 0.05 : 0.88
+        opacity: isSpor ? 0.04 : 0.88
       });
 
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set(oda.x, baseY + roomHeight / 2 + 0.25, oda.z);
+      mesh.position.set(oda.x, baseY + roomHeight / 2 + 0.28, oda.z);
       mesh.castShadow = !isSpor;
       mesh.receiveShadow = true;
       mesh.userData = oda;
 
-      // Temiz Mimari Kenar Çizgisi
+      // Net mimari kenar hatları
       const edges = new THREE.EdgesGeometry(geo);
       const line = new THREE.LineSegments(
         edges,
-        new THREE.LineBasicMaterial({ color: meta.kenar, transparent: true, opacity: isSpor ? 0.3 : 0.5 })
+        new THREE.LineBasicMaterial({ color: meta.kenar, transparent: true, opacity: isSpor ? 0.28 : 0.55 })
       );
       mesh.add(line);
 
-      // Oda Üstü Etiket
+      // Oda etiketi
       const div = document.createElement('div');
       div.className = 'room-label';
       div.textContent = oda.odaNo;
@@ -793,13 +1479,13 @@
         floorGroups[oda.kat].add(mesh);
       }
 
-      roomMeshes[oda.id] = { mesh, baseColor: meta.renk, baseOpacity: isSpor ? 0.05 : 0.88, line };
+      roomMeshes[oda.id] = { mesh, baseColor: meta.renk, baseOpacity: isSpor ? 0.04 : 0.88 };
       roomLabels[oda.id] = { div, obj: labelObj, kat: oda.kat, blok: oda.blok };
       clickableMeshes.push(mesh);
     });
 
     /* =========================================================================
-       6. 3B YOL TARİFİ ÇİZİCİ (Ana Giriş -> Hedef Oda)
+       7. 3B YOL TARİFİ ÇİZİCİ (Ana Giriş -> Hedef Oda)
     ========================================================================= */
     const routeGroup = new THREE.Group();
     scene.add(routeGroup);
@@ -819,27 +1505,19 @@
 
     function drawRouteTo(oda) {
       clearRoute();
-      const startY = 0.45;
-      const targetY = (oda.kat - 1) * FLOOR_HEIGHT + 0.45;
-      const pts = [];
-
-      // Ana Giriş Başlangıç
-      pts.push(new THREE.Vector3(-6.0, startY, 12.2));
+      const startY = 0.52;
+      const targetY = (oda.kat - 1) * FLOOR_HEIGHT + 0.52;
+      const pts = [new THREE.Vector3(-6.0, startY, 12.6)];
 
       if (oda.blok === 'spor') {
-        pts.push(new THREE.Vector3(17.5, startY, 12.2));
-        pts.push(new THREE.Vector3(17.5, startY, 6.0));
+        pts.push(new THREE.Vector3(17.5, startY, 12.6));
+        pts.push(new THREE.Vector3(17.5, startY, 6.2));
       } else if (oda.blok === 'sosyal') {
         pts.push(new THREE.Vector3(-6.0, startY, 0));
         pts.push(new THREE.Vector3(-6.0, startY, oda.z));
       } else {
-        // Ana Girişten orta merdiven çekirdeğine
         pts.push(new THREE.Vector3(-6.0, startY, 0));
-        // Üst kattaysa merdivenden dikey çık
-        if (oda.kat > 1) {
-          pts.push(new THREE.Vector3(-6.0, targetY, 0));
-        }
-        // İlgili bloğun merkez koridoruna dön
+        if (oda.kat > 1) pts.push(new THREE.Vector3(-6.0, targetY, 0));
         const corridorX = oda.blok === 'akademik' ? -12.6 : 1.5;
         pts.push(new THREE.Vector3(corridorX, targetY, 0));
         pts.push(new THREE.Vector3(corridorX, targetY, oda.z));
@@ -848,33 +1526,30 @@
 
       routePoints = pts;
       const pathMat = new THREE.MeshStandardMaterial({
-        color: 0x0284c7,
-        emissive: 0x0ea5e9,
-        emissiveIntensity: 0.45,
-        roughness: 0.3
+        color: 0x0ea5e9,
+        emissive: 0x38bdf8,
+        emissiveIntensity: 0.6,
+        roughness: 0.25
       });
 
-      // Her segmenti keskin köşeli silindir + küre ile çiz (duvar içinden bükülmez)
       for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i];
-        const b = pts[i + 1];
+        const a = pts[i], b = pts[i + 1];
         const dist = a.distanceTo(b);
         if (dist < 0.05) continue;
 
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, dist, 10), pathMat);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, dist, 10), pathMat);
         cyl.position.copy(a).add(b).multiplyScalar(0.5);
         cyl.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
         routeGroup.add(cyl);
 
-        const joint = new THREE.Mesh(new THREE.SphereGeometry(0.2, 10, 10), pathMat);
+        const joint = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 10), pathMat);
         joint.position.copy(b);
         routeGroup.add(joint);
       }
 
-      // Rota boyunca hareket eden parlayan rehber küre
       routeBeacon = new THREE.Mesh(
-        new THREE.SphereGeometry(0.36, 16, 16),
-        new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xf59e0b, emissiveIntensity: 0.8 })
+        new THREE.SphereGeometry(0.38, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xf59e0b, emissiveIntensity: 1.0 })
       );
       routeBeacon.position.copy(pts[0]);
       routeGroup.add(routeBeacon);
@@ -882,18 +1557,17 @@
     }
 
     /* =========================================================================
-       7. KAT DEĞİŞTİRME, ODA SEÇİMİ VE KAMERA ODAKLAMA
+       8. KAT SEÇİMİ, ODA VURGULAMA VE KAMERA ODAKLAMA
     ========================================================================= */
     let currentFloorMode = 'all';
     let selectedOda = null;
     let targetCamPos = defaultCamPos.clone();
     let targetLookAt = defaultTarget.clone();
     let isFocusing = false;
+    let focusEase = 0.032; // Açılışta sinematik yavaş süzülme
 
     function setFloorMode(mode) {
       currentFloorMode = mode;
-
-      // Buton aktifliğini güncelle
       document.querySelectorAll('.floor-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.floor === String(mode));
       });
@@ -922,21 +1596,19 @@
             floorGroups[k].visible = true;
             floorGroups[k].traverse(child => {
               if (child.isMesh && child.userData && child.userData.id) {
-                child.material.opacity = 0.94;
+                child.material.opacity = 0.95;
               }
             });
           } else {
-            // Alt katlar hafif soluk bağlam olarak kalsın
             floorGroups[k].visible = true;
             floorGroups[k].traverse(child => {
               if (child.isMesh && child.userData && child.userData.id) {
-                child.material.opacity = 0.22;
+                child.material.opacity = 0.2;
               }
             });
           }
         });
       }
-
       updateRoomLabelsVisibility();
     }
 
@@ -954,18 +1626,18 @@
     }
 
     function focusCameraOn(oda) {
-      const targetY = (oda.kat - 1) * FLOOR_HEIGHT + 1.2;
+      focusEase = 0.08;
+      const targetY = (oda.kat - 1) * FLOOR_HEIGHT + 1.3;
       targetLookAt.set(oda.x, targetY, oda.z);
       if (oda.blok === 'spor') {
-        targetCamPos.set(oda.x + 2, 22, oda.z + 24);
+        targetCamPos.set(oda.x + 2, 23, oda.z + 25);
       } else {
-        targetCamPos.set(oda.x + 4, targetY + 13, oda.z + 13);
+        targetCamPos.set(oda.x + 4.5, targetY + 13.5, oda.z + 13.5);
       }
       isFocusing = true;
     }
 
     function selectRoom(oda) {
-      // Önceki seçimi eski rengine döndür
       if (selectedOda && roomMeshes[selectedOda.id]) {
         const prev = roomMeshes[selectedOda.id];
         prev.mesh.material.color.setHex(prev.baseColor);
@@ -975,19 +1647,12 @@
       }
 
       selectedOda = oda;
+      setFloorMode(oda.blok === 'spor' ? 'all' : oda.kat);
 
-      // Spor salonu değilse otomatik olarak o odanın katına geç
-      if (oda.blok === 'spor') {
-        setFloorMode('all');
-      } else {
-        setFloorMode(oda.kat);
-      }
-
-      // Seçili odayı vurgula
       const curr = roomMeshes[oda.id];
       curr.mesh.material.color.setHex(0xfacc15);
       curr.mesh.material.emissive.setHex(0xd97706);
-      curr.mesh.material.emissiveIntensity = 0.25;
+      curr.mesh.material.emissiveIntensity = 0.35;
       curr.mesh.material.opacity = oda.blok === 'spor' ? 0.25 : 0.98;
 
       const lbl = roomLabels[oda.id];
@@ -995,18 +1660,18 @@
       lbl.div.textContent = `${oda.odaNo} • ${oda.baslik}`;
       updateRoomLabelsVisibility();
 
-      // 3B Yol Tarifini Çiz ve Kamerayı Odakla
       drawRouteTo(oda);
       focusCameraOn(oda);
 
-      // Alt Bilgi Kartını Doldur
+      const infoCard = document.getElementById('infoCard');
+      infoCard.dataset.blok = oda.blok;
       const badge = document.getElementById('cardBadge');
       badge.className = `badge ${oda.blok}`;
       badge.textContent = oda.blok === 'spor' ? 'Spor Salonu' : `${oda.kat}. Kat • ${BLOK_META[oda.blok].ad}`;
       document.getElementById('cardTitle').textContent = oda.baslik;
       document.getElementById('cardSub').textContent = `${oda.odaNo} — ${oda.altBaslik}`;
       document.getElementById('cardRoute').textContent = `🧭 ${oda.tarif}`;
-      document.getElementById('infoCard').style.display = 'flex';
+      infoCard.style.display = 'flex';
     }
 
     function resetView() {
@@ -1020,16 +1685,20 @@
       selectedOda = null;
       clearRoute();
       setFloorMode('all');
+      focusEase = 0.075;
       targetLookAt.copy(defaultTarget);
       targetCamPos.copy(defaultCamPos);
       isFocusing = true;
       document.getElementById('infoCard').style.display = 'none';
     }
 
-    controls.addEventListener('start', () => { isFocusing = false; });
+    controls.addEventListener('start', () => {
+      isFocusing = false;
+      focusEase = 0.08;
+    });
 
     /* =========================================================================
-       8. ARAMA, KATEGORİ FİLTRESİ VE DOKUNMATİK SEÇİM
+       9. ARAMA, FİLTRELEME VE TIKLAMA / DOKUNMA
     ========================================================================= */
     const searchInput = document.getElementById('searchInput');
     const resultsList = document.getElementById('resultsList');
@@ -1092,7 +1761,6 @@
       resetView();
     });
 
-    // Kategori Çipleri
     document.querySelectorAll('.chip').forEach(chip => {
       chip.addEventListener('click', () => {
         activeFilter = chip.dataset.filter;
@@ -1111,7 +1779,6 @@
       });
     });
 
-    // Kat Butonları
     document.querySelectorAll('.floor-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const f = btn.dataset.floor;
@@ -1121,11 +1788,16 @@
     });
 
     document.getElementById('resetViewBtn').addEventListener('click', resetView);
+    document.getElementById('resetDockBtn').addEventListener('click', resetView);
     document.getElementById('focusRoomBtn').addEventListener('click', () => {
       if (selectedOda) focusCameraOn(selectedOda);
     });
 
-    // Haritada boş alana tıklayınca listeyi kapat; sürükleme vs tıklama ayrımı yap
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') resultsList.style.display = 'none';
+    });
+
+    // Raycaster (Sürükleme vs Tıklama Ayrımı)
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let downX = 0, downY = 0;
@@ -1136,34 +1808,100 @@
     });
 
     renderer.domElement.addEventListener('pointerup', (e) => {
-      const dist = Math.hypot(e.clientX - downX, e.clientY - downY);
-      if (dist > 6) return; // Kamera döndürülürken yanlışlıkla odaya tıklamayı engelle
-
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) return;
       resultsList.style.display = 'none';
 
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
       pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(pointer, camera);
 
-      // Sadece şu an görünür olan odaları test et
       const visibleClickables = clickableMeshes.filter(m => {
         const o = m.userData;
-        if (o.blok === 'spor') return true;
-        if (currentFloorMode === 'all') return true;
+        if (o.blok === 'spor' || currentFloorMode === 'all') return true;
         return o.kat === Number(currentFloorMode);
       });
 
       const hits = raycaster.intersectObjects(visibleClickables, false);
-      if (hits.length > 0) {
-        selectRoom(hits[0].object.userData);
-      }
+      if (hits.length > 0) selectRoom(hits[0].object.userData);
     });
 
-    // İlk yüklemede tüm binayı göster
+    /* =========================================================================
+       10. GÖKYÜZÜ, GÜNDÜZ / GECE TEMASI VE SİNEMATİK AÇILIŞ
+    ========================================================================= */
+    const themeBtn = document.getElementById('themeBtn');
+    const THEMES = {
+      day: {
+        sky: ['#7eb8ec', '#d9eaf5', '#f3ece0'],
+        fog: 0xd9eaf5,
+        hemi: [0xdbeafe, 0xcfd9c4, 1.05],
+        sun: [0xfff1d6, 1.65],
+        fill: [0xbfdbfe, 0.35],
+        exp: 1.05
+      },
+      night: {
+        sky: ['#091229', '#16254c', '#2c3d6e'],
+        fog: 0x16254c,
+        hemi: [0x6f86c9, 0x132026, 0.55],
+        sun: [0x9bb2ff, 0.65],
+        fill: [0x38bdf8, 0.2],
+        exp: 0.96
+      }
+    };
+
+    function createSkyTexture([top, mid, bottom]) {
+      const c = document.createElement('canvas');
+      c.width = 2; c.height = 512;
+      const ctx = c.getContext('2d');
+      const gr = ctx.createLinearGradient(0, 0, 0, 512);
+      gr.addColorStop(0, top);
+      gr.addColorStop(0.52, mid);
+      gr.addColorStop(1, bottom);
+      ctx.fillStyle = gr;
+      ctx.fillRect(0, 0, 2, 512);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function applyTheme(name) {
+      const t = THEMES[name];
+      const isNight = name === 'night';
+      if (scene.background && scene.background.dispose) scene.background.dispose();
+      scene.background = createSkyTexture(t.sky);
+      scene.fog.color.setHex(t.fog);
+
+      hemiLight.color.setHex(t.hemi[0]);
+      hemiLight.groundColor.setHex(t.hemi[1]);
+      hemiLight.intensity = t.hemi[2];
+      sunLight.color.setHex(t.sun[0]);
+      sunLight.intensity = t.sun[1];
+      fillLight.color.setHex(t.fill[0]);
+      fillLight.intensity = t.fill[1];
+      renderer.toneMappingExposure = t.exp;
+
+      themedMats.forEach(([m, dayHex, nightHex]) => m.color.setHex(isNight ? nightHex : dayHex));
+      glowMats.forEach(([m, dayInt, nightInt]) => { m.emissiveIntensity = isNight ? nightInt : dayInt; });
+
+      document.body.dataset.theme = name;
+      themeBtn.setAttribute('aria-pressed', String(isNight));
+    }
+
+    themeBtn.addEventListener('click', () => {
+      applyTheme(document.body.dataset.theme === 'night' ? 'day' : 'night');
+    });
+
     setFloorMode('all');
+    applyTheme('day');
+
+    // Sinematik açılış: kamera yukarıdan süzülerek ana açıya iner
+    camera.position.set(-44, 68, 92);
+    isFocusing = true;
+    requestAnimationFrame(() => {
+      document.getElementById('loader').classList.add('hide');
+    });
 
     /* =========================================================================
-       9. ANİMASYON VE EKRAN YENİDEN BOYUTLANDIRMA
+       11. EKRAN BOYUTU VE ANİMASYON DÖNGÜSÜ
     ========================================================================= */
     window.addEventListener('resize', () => {
       camera.aspect = window.innerWidth / window.innerHeight;
@@ -1172,26 +1910,34 @@
       labelRenderer.setSize(window.innerWidth, window.innerHeight);
     });
 
+    const clock = new THREE.Clock();
+
     function animate() {
       requestAnimationFrame(animate);
+      const elapsed = clock.getElapsedTime();
 
       if (isFocusing) {
-        camera.position.lerp(targetCamPos, 0.075);
-        controls.target.lerp(targetLookAt, 0.075);
-        if (camera.position.distanceTo(targetCamPos) < 0.08 && controls.target.distanceTo(targetLookAt) < 0.08) {
+        camera.position.lerp(targetCamPos, focusEase);
+        controls.target.lerp(targetLookAt, focusEase);
+        if (camera.position.distanceTo(targetCamPos) < 0.1 && controls.target.distanceTo(targetLookAt) < 0.1) {
           isFocusing = false;
+          focusEase = 0.08;
         }
       }
 
-      // 3B Rota Üzerindeki Parlayan Rehber Küre Animasyonu
+      // Giriş halkasına çok hafif canlı nabız efekti
+      if (entranceRingOuter) {
+        const s = 1 + Math.sin(elapsed * 2.2) * 0.035;
+        entranceRingOuter.scale.set(s, s, 1);
+      }
+
+      // 3B rota rehber küresi animasyonu
       if (routeBeacon && routePoints.length >= 2) {
-        beaconProgress += 0.008;
-        if (beaconProgress > 1) beaconProgress = 0;
+        beaconProgress = (beaconProgress + 0.0085) % 1;
         const totalSegs = routePoints.length - 1;
         const scaled = beaconProgress * totalSegs;
         const idx = Math.min(Math.floor(scaled), totalSegs - 1);
-        const frac = scaled - idx;
-        routeBeacon.position.lerpVectors(routePoints[idx], routePoints[idx + 1], frac);
+        routeBeacon.position.lerpVectors(routePoints[idx], routePoints[idx + 1], scaled - idx);
       }
 
       controls.update();
@@ -1200,5 +1946,56 @@
     }
     animate();
   </script>
+
+</div>
+<script>
+(function () {
+  const body = document.body;
+  body.dataset.view = 'portal';
+  function openMap() {
+    body.dataset.view = 'map'; window.scrollTo(0, 0);
+    requestAnimationFrame(() => requestAnimationFrame(() => window.dispatchEvent(new Event('resize'))));
+  }
+  function closeMap() { body.dataset.view = 'portal'; window.scrollTo(0, 0); }
+  document.querySelectorAll('[data-open-map]').forEach(button => button.addEventListener('click', openMap));
+  document.getElementById('mapBackButton').addEventListener('click', closeMap);
+
+  const today = new Date();
+  const todayText = new Intl.DateTimeFormat('tr-TR', {timeZone:'Europe/Istanbul',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(today);
+  const todayEl=document.getElementById('portalToday');
+  if(todayEl) todayEl.textContent=todayText.charAt(0).toLocaleUpperCase('tr-TR')+todayText.slice(1);
+  const todayKey=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Istanbul'}).format(today);
+  const safeUrl=value=>{try{const u=new URL(value,location.href);return ['http:','https:'].includes(u.protocol)?u.href:'';}catch{return '';}};
+  const make=(tag,cls,value)=>{const el=document.createElement(tag);if(cls)el.className=cls;if(value!==undefined)el.textContent=value;return el;};
+  const months=['OCA','ŞUB','MAR','NİS','MAY','HAZ','TEM','AĞU','EYL','EKİ','KAS','ARA'];
+  const formatDate=iso=>new Intl.DateTimeFormat('tr-TR',{day:'numeric',month:'long',year:'numeric'}).format(new Date(iso+'T12:00:00'));
+
+  function renderEvents(events){
+    const host=document.getElementById('portalEvents'),next=document.getElementById('portalNextEvent');host.replaceChildren();
+    const rows=(Array.isArray(events)?events:[]).filter(e=>e&&/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')&&e.title).sort((a,b)=>a.date.localeCompare(b.date));
+    const upcoming=rows.filter(e=>e.date>=todayKey);
+    if(!upcoming.length){host.append(make('div','portal-empty-events','Şu anda listelenecek doğrulanmış yaklaşan etkinlik yok. Yeni kayıtlar site_data.json dosyasından eklenecek.'));next.innerHTML='<div class="portal-next-date"><strong>—</strong><span>—</span></div><div><strong>Yaklaşan etkinlik yok</strong><small>Doğrulanmış etkinlik eklendiğinde burada görünecek.</small></div>';return;}
+    upcoming.forEach(e=>{const d=new Date(e.date+'T12:00:00'),card=make('article','portal-event-card searchable'),date=make('div','portal-event-date');date.append(make('strong','',String(d.getDate()).padStart(2,'0')),make('span','',months[d.getMonth()]));const content=make('div','portal-event-content');content.append(make('div','portal-event-type',[e.category,e.time].filter(Boolean).join(' · ')),make('h4','',e.title));if(e.description)content.append(make('p','',e.description));const url=safeUrl(e.url);if(url){const link=make('a','','Etkinlik detayları ↗');link.href=url;link.target='_blank';link.rel='noopener';content.append(link);}card.append(date,content);host.append(card);});
+    const e=upcoming[0],d=new Date(e.date+'T12:00:00');next.replaceChildren();const date=make('div','portal-next-date');date.append(make('strong','',String(d.getDate()).padStart(2,'0')),make('span','',months[d.getMonth()]));const desc=document.createElement('div');desc.append(make('strong','',e.title),make('small','',[e.time,e.category].filter(Boolean).join(' · ')||formatDate(e.date)));next.append(date,desc);
+  }
+  function renderCalendar(items){
+    const host=document.getElementById('portalTimeline');host.replaceChildren();const rows=(Array.isArray(items)?items:[]).filter(x=>x&&x.title&&/^\d{4}-\d{2}-\d{2}$/.test(x.date||'')).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!rows.length){host.append(make('div','portal-empty-events','Akademik takvim verisi site_data.json dosyasına eklendiğinde burada gösterilecek.'));return;}
+    const nextIndex=rows.findIndex(x=>(x.end_date||x.date)>=todayKey);
+    rows.forEach((item,i)=>{const past=item.date<todayKey&&(!item.end_date||item.end_date<todayKey);const row=make('div','portal-timeline-item'+(past?' is-past':'')+(i===nextIndex?' is-next':''));row.dataset.milestone=item.date;const copy=make('div','portal-timeline-copy');copy.append(make('strong','',item.title));if(item.description)copy.append(make('small','',item.description));row.append(make('div','portal-timeline-date',item.label||formatDate(item.date)),copy);host.append(row);});
+  }
+  function renderDepartments(departments){
+    const host=document.getElementById('portalDepartments');host.replaceChildren();const rows=Array.isArray(departments)?departments:[];
+    if(!rows.length){host.append(make('div','portal-empty-events','Bölüm listesi site_data.json dosyasından yüklenir.'));return;}
+    rows.forEach(dep=>{if(!dep||!dep.name)return;const card=make('article','portal-panel portal-department-card searchable');card.append(make('h3','',dep.name));const entries=Array.isArray(dep.timetable)?dep.timetable:[];
+      if(entries.length){entries.forEach(entry=>card.append(make('p','',[entry.day,entry.time,entry.course,entry.room].filter(Boolean).join(' · '))));}
+      else if(dep.timetable_url&&safeUrl(dep.timetable_url)){card.append(make('p','',dep.note||'Bölümün haftalık ders programı.'));const link=make('a','','Ders programını aç ↗');link.href=safeUrl(dep.timetable_url);link.target='_blank';link.rel='noopener';card.append(link);}
+      else card.append(make('p','',dep.note||'Bu bölümün ders programı eklenecek.'));host.append(card);
+    });
+  }
+  fetch('./site_data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error('site_data.json bulunamadı');return r.json();}).then(data=>{renderEvents(data.events);renderCalendar(data.academic_calendar);renderDepartments(data.departments);}).catch(err=>{document.getElementById('portalEvents').replaceChildren(make('div','portal-empty-events','Veri dosyası okunamadı. site_data.json dosyası index.html ile aynı klasörde olmalı.'));document.getElementById('portalTimeline').replaceChildren(make('div','portal-empty-events','Akademik takvim verisi yüklenemedi.'));document.getElementById('portalDepartments').replaceChildren(make('div','portal-empty-events','Bölüm listesi yüklenemedi.'));console.warn(err);});
+})();
+</script>
+
 </body>
 </html>
