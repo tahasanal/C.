@@ -1,0 +1,74 @@
+{
+  "updated_at": "",
+  "events": [],
+  "academic_calendar": [
+    {
+      "date": "2026-12-25",
+      "label": "25 Aralık 2026",
+      "title": "Derslerin sonu",
+      "description": "Güz yarıyılı dersleri sona eriyor."
+    },
+    {
+      "date": "2026-12-28",
+      "label": "28 Aralık 2026 – 8 Ocak 2027",
+      "title": "Yarıyıl sonu (final) sınavları",
+      "description": "Sınav gün ve saatleri bölüm duyurularından ayrıca kontrol edilmelidir.",
+      "end_date": "2027-01-08"
+    },
+    {
+      "date": "2027-01-18",
+      "label": "18–22 Ocak 2027",
+      "title": "Bütünleme sınavları",
+      "description": "Güz yarıyılı bütünleme dönemi.",
+      "end_date": "2027-01-22"
+    },
+    {
+      "date": "2027-02-15",
+      "label": "15 Şubat 2027",
+      "title": "Bahar yarıyılı derslerinin başlangıcı",
+      "description": "2026–2027 bahar dönemi."
+    }
+  ],
+  "departments": [
+    {
+      "name": "Fizik",
+      "timetable": [],
+      "note": "Fizik bölümü haftalık ders programı eklenecek."
+    },
+    {
+      "name": "Matematik",
+      "timetable": [],
+      "note": "Matematik bölümü haftalık ders programı eklenecek."
+    },
+    {
+      "name": "Kimya",
+      "timetable": [],
+      "note": "Kimya bölümü haftalık ders programı eklenecek."
+    },
+    {
+      "name": "Biyoloji",
+      "timetable": [],
+      "note": "Biyoloji bölümü haftalık ders programı eklenecek."
+    },
+    {
+      "name": "Bilgisayar Mühendisliği",
+      "timetable": [],
+      "note": "Bilgisayar Mühendisliği haftalık ders programı eklenecek."
+    },
+    {
+      "name": "Elektrik-Elektronik Mühendisliği",
+      "timetable": [],
+      "note": "Elektrik-Elektronik Mühendisliği haftalık ders programı eklenecek."
+    },
+    {
+      "name": "Makine Mühendisliği",
+      "timetable": [],
+      "note": "Makine Mühendisliği haftalık ders programı eklenecek."
+    },
+    {
+      "name": "İnşaat Mühendisliği",
+      "timetable": [],
+      "note": "İnşaat Mühendisliği haftalık ders programı eklenecek."
+    }
+  ]
+}
