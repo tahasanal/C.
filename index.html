@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3B Bina İçi Oda Bulucu</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { overflow: hidden; background: #0f172a; color: #f8fafc; }
+    #canvas-container { width: 100vw; height: 100vh; display: block; }
+
+    /* Üst Arama Paneli */
+    .search-wrapper {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 440px);
+      z-index: 20;
+    }
+    .search-box {
+      display: flex;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    }
+    .search-box input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 15px;
+    }
+    .search-box input::placeholder { color: #94a3b8; }
+    .clear-btn {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 18px;
+      cursor: pointer;
+      display: none;
+      padding-left: 8px;
+    }
+
+    /* Arama Sonuç Listesi */
+    .results-list {
+      margin-top: 8px;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      max-height: 260px;
+      overflow-y: auto;
+      display: none;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    }
+    .result-item {
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .result-item:last-child { border-bottom: none; }
+    .result-item:hover, .result-item:active { background: rgba(56, 189, 248, 0.18); }
+    .result-name { font-weight: 600; font-size: 14px; color: #f8fafc; }
+    .result-meta { font-size: 12px; color: #94a3b8; margin-top: 2px; }
+
+    /* Alt Bilgi Kartı */
+    .info-card {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 440px);
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid #38bdf8;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: none;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 20;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .info-card h3 { font-size: 16px; color: #38bdf8; margin-bottom: 2px; }
+    .info-card p { font-size: 13px; color: #cbd5e1; }
+    .reset-btn {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      margin-left: 12px;
+    }
+
+    /* 3B Sahne Üzerindeki Oda Etiketleri */
+    .room-label {
+      background: rgba(15, 23, 42, 0.85);
+      color: #e2e8f0;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+      pointer-events: none;
+      white-space: nowrap;
+      text-align: center;
+      transition: all 0.2s;
+    }
+    .room-label.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #7dd3fc;
+      font-size: 13px;
+      padding: 6px 10px;
+      box-shadow: 0 4px 15px rgba(2, 132, 199, 0.6);
+    }
+    .entrance-label {
+      background: #16a34a;
+      color: #fff;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+  </style>
+
+  <!-- Three.js CDN Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.173.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.173.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <!-- Arama Arayüzü -->
+  <div class="search-wrapper">
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="İsim, unvan veya oda no ara (örn: Ahmet, 102)..." autocomplete="off" />
+      <button class="clear-btn" id="clearBtn" title="Temizle">✕</button>
+    </div>
+    <div class="results-list" id="resultsList"></div>
+  </div>
+
+  <!-- Seçili Oda Bilgi Kartı -->
+  <div class="info-card" id="infoCard">
+    <div>
+      <h3 id="cardPerson">-</h3>
+      <p id="cardRoom">-</p>
+    </div>
+    <button class="reset-btn" id="resetViewBtn">Genel Görünüm</button>
+  </div>
+
+  <div id="canvas-container"></div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+    // Blender'dan .glb yükleyeceğin zaman alttaki satırı açabilirsin:
+    // import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    // 1. KİŞİ VE ODA VERİTABANI (İleride odalar.json dosyasından çekilebilir)
+    const odalarVerisi = [
+      { id: "Oda_101", odaNo: "101", kisi: "Prof. Dr. Ahmet Yılmaz", birim: "Bölüm Başkanlığı", x: -6, z: -4.5 },
+      { id: "Oda_102", odaNo: "102", kisi: "Doç. Dr. Zeynep Kaya", birim: "Kuantum Optiği Lab.", x: 0, z: -4.5 },
+      { id: "Oda_103", odaNo: "103", kisi: "Dr. Öğr. Üyesi Mert Demir", birim: "Hesaplamalı Fizik", x: 6, z: -4.5 },
+      { id: "Oda_104", odaNo: "104", kisi: "Arş. Gör. Elif Şahin", birim: "Öğrenci İşleri & Danışmanlık", x: -6, z: 4.5 },
+      { id: "Oda_105", odaNo: "105", kisi: "Öğr. Gör. Caner Öztürk", birim: "Elektronik Atölyesi", x: 0, z: 4.5 },
+      { id: "Oda_106", odaNo: "106", kisi: "Sekreterlik / Evrak", birim: "İdari Birim", x: 6, z: 4.5 }
+    ];
+
+    // 2. SAHNE, KAMERA VE RENDERER KURULUMU
+    const container = document.getElementById('canvas-container');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0f172a);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 200);
+    const defaultCamPos = new THREE.Vector3(0, 18, 18);
+    const defaultTarget = new THREE.Vector3(0, 0, 0);
+    camera.position.copy(defaultCamPos);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    container.appendChild(renderer.domElement);
+
+    // 3B Üzerine HTML Etiket Basan Renderer
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.top = '0px';
+    labelRenderer.domElement.style.pointerEvents = 'none';
+    container.appendChild(labelRenderer.domElement);
+
+    // Kamera Kontrolleri (Dokunmatik ve Fare Desteği)
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.maxPolarAngle = Math.PI / 2.1; // Yerin altına inmesini engeller
+    controls.minDistance = 5;
+    controls.maxDistance = 40;
+
+    // Işıklandırma
+    scene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+    dirLight.position.set(10, 20, 10);
+    scene.add(dirLight);
+
+    // 3. ÖRNEK 3B KAT PLANI OLUŞTURMA (Blender .glb gelene kadar temsilî yapı)
+    // Zemin ve Koridor
+    const floorMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(20, 0.3, 14),
+      new THREE.MeshStandardMaterial({ color: 0x1e293b })
+    );
+    floorMesh.position.y = -0.15;
+    scene.add(floorMesh);
+
+    const corridorMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(19, 0.32, 3),
+      new THREE.MeshStandardMaterial({ color: 0x334155 })
+    );
+    corridorMesh.position.y = -0.14;
+    scene.add(corridorMesh);
+
+    // QR Giriş Noktası İşaretçisi
+    const entranceMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(1.2, 0.4, 1.2),
+      new THREE.MeshStandardMaterial({ color: 0x16a34a })
+    );
+    entranceMesh.position.set(-9, 0.2, 0);
+    scene.add(entranceMesh);
+
+    const entDiv = document.createElement('div');
+    entDiv.className = 'entrance-label';
+    entDiv.textContent = '📍 Giriş (Buradasınız)';
+    const entLabel = new CSS2DObject(entDiv);
+    entLabel.position.set(0, 0.8, 0);
+    entranceMesh.add(entLabel);
+
+    // Odaları Oluştur ve Haritala
+    const roomMeshes = {};
+    const roomLabels = {};
+    const clickableObjects = [];
+
+    const defaultRoomColor = 0x475569;
+    const highlightRoomColor = 0x0284c7;
+
+    odalarVerisi.forEach((oda) => {
+      const geo = new THREE.BoxGeometry(5.2, 1.6, 4.6);
+      const mat = new THREE.MeshStandardMaterial({
+        color: defaultRoomColor,
+        roughness: 0.5
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.set(oda.x, 0.8, oda.z);
+      mesh.userData = oda; // Tıklama için oda verisini içine göm
+
+      // Oda kenar çizgileri (daha net görünüm için)
+      const edges = new THREE.EdgesGeometry(geo);
+      const line = new THREE.LineSegments(edges, new THREE.LineBasicMaterial({ color: 0x94a3b8 }));
+      mesh.add(line);
+
+      // Oda Üstü Etiketi
+      const div = document.createElement('div');
+      div.className = 'room-label';
+      div.innerHTML = `<strong>${oda.odaNo}</strong><br>${oda.kisi.split(' ').slice(-2).join(' ')}`;
+      const label = new CSS2DObject(div);
+      label.position.set(0, 1.2, 0);
+      mesh.add(label);
+
+      scene.add(mesh);
+      roomMeshes[oda.id] = mesh;
+      roomLabels[oda.id] = div;
+      clickableObjects.push(mesh);
+    });
+
+    // 4. ODA SEÇME VE KAMERA ODAKLAMA MANTIĞI
+    let targetCamPos = defaultCamPos.clone();
+    let targetLookAt = defaultTarget.clone();
+    let isFocusing = false;
+    let selectedRoomId = null;
+
+    function selectRoom(oda) {
+      // Önceki seçimi sıfırla
+      if (selectedRoomId && roomMeshes[selectedRoomId]) {
+        roomMeshes[selectedRoomId].material.color.setHex(defaultRoomColor);
+        roomLabels[selectedRoomId].classList.remove('active');
+        const prevData = roomMeshes[selectedRoomId].userData;
+        roomLabels[selectedRoomId].innerHTML = `<strong>${prevData.odaNo}</strong><br>${prevData.kisi.split(' ').slice(-2).join(' ')}`;
+      }
+
+      selectedRoomId = oda.id;
+      const mesh = roomMeshes[oda.id];
+      const labelDiv = roomLabels[oda.id];
+
+      // Yeni odayı vurgula ve etiketi büyüt
+      mesh.material.color.setHex(highlightRoomColor);
+      labelDiv.classList.add('active');
+      labelDiv.innerHTML = `Oda ${oda.odaNo} • ${oda.kisi}`;
+
+      // Kameranın gideceği hedef konumu hesapla
+      targetLookAt.set(oda.x, 0.8, oda.z);
+      targetCamPos.set(oda.x, 8.5, oda.z + 7.5);
+      isFocusing = true;
+
+      // Alt bilgi kartını güncelle
+      document.getElementById('cardPerson').textContent = oda.kisi;
+      document.getElementById('cardRoom').textContent = `Oda ${oda.odaNo} — ${oda.birim}`;
+      document.getElementById('infoCard').style.display = 'flex';
+    }
+
+    function resetView() {
+      if (selectedRoomId && roomMeshes[selectedRoomId]) {
+        roomMeshes[selectedRoomId].material.color.setHex(defaultRoomColor);
+        roomLabels[selectedRoomId].classList.remove('active');
+      }
+      selectedRoomId = null;
+      targetLookAt.copy(defaultTarget);
+      targetCamPos.copy(defaultCamPos);
+      isFocusing = true;
+      document.getElementById('infoCard').style.display = 'none';
+    }
+
+    // Kullanıcı sahneyi elle sürüklemeye başlarsa otomatik kamera kaymasını durdur
+    controls.addEventListener('start', () => { isFocusing = false; });
+
+    // 5. ARAMA KUTUSU FİLTRELEME
+    const searchInput = document.getElementById('searchInput');
+    const resultsList = document.getElementById('resultsList');
+    const clearBtn = document.getElementById('clearBtn');
+
+    function renderResults(query) {
+      const q = query.trim().toLocaleLowerCase('tr-TR');
+      resultsList.innerHTML = '';
+
+      if (!q) {
+        resultsList.style.display = 'none';
+        clearBtn.style.display = 'none';
+        return;
+      }
+
+      clearBtn.style.display = 'block';
+      const filtered = odalarVerisi.filter(o =>
+        o.kisi.toLocaleLowerCase('tr-TR').includes(q) ||
+        o.odaNo.toLocaleLowerCase('tr-TR').includes(q) ||
+        o.birim.toLocaleLowerCase('tr-TR').includes(q)
+      );
+
+      if (filtered.length === 0) {
+        resultsList.innerHTML = `<div class="result-item"><div class="result-meta">Sonuç bulunamadı</div></div>`;
+      } else {
+        filtered.forEach(oda => {
+          const item = document.createElement('div');
+          item.className = 'result-item';
+          item.innerHTML = `
+            <div class="result-name">${oda.kisi}</div>
+            <div class="result-meta">Oda ${oda.odaNo} • ${oda.birim}</div>
+          `;
+          item.addEventListener('click', () => {
+            selectRoom(oda);
+            resultsList.style.display = 'none';
+            searchInput.value = oda.kisi;
+          });
+          resultsList.appendChild(item);
+        });
+      }
+      resultsList.style.display = 'block';
+    }
+
+    searchInput.addEventListener('input', (e) => renderResults(e.target.value));
+    searchInput.addEventListener('focus', (e) => { if (e.target.value) renderResults(e.target.value); });
+    clearBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      renderResults('');
+      resetView();
+    });
+    document.getElementById('resetViewBtn').addEventListener('click', resetView);
+
+    // 6. 3B SAHNEDE DOĞRUDAN ODAYA TIKLAMA / DOKUNMA (Raycaster)
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+
+    renderer.domElement.addEventListener('pointerdown', (event) => {
+      pointer.x = (event.clientX / window.innerWidth) * 2 - 1;
+      pointer.y = -(event.clientY / window.innerHeight) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const intersects = raycaster.intersectObjects(clickableObjects, false);
+      if (intersects.length > 0) {
+        selectRoom(intersects[0].object.userData);
+        resultsList.style.display = 'none';
+      }
+    });
+
+    // 7. EKRAN BOYUTU DEĞİŞİMİ VE ANİMASYON DÖNGÜSÜ
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+
+      if (isFocusing) {
+        camera.position.lerp(targetCamPos, 0.08);
+        controls.target.lerp(targetLookAt, 0.08);
+        if (camera.position.distanceTo(targetCamPos) < 0.05) {
+          isFocusing = false;
+        }
+      }
+
+      controls.update();
+      renderer.render(scene, camera);
+      labelRenderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
