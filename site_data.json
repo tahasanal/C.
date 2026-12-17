@@ -32,8 +32,9 @@
   "departments": [
     {
       "name": "Fizik",
-      "timetable": [],
-      "note": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=1906922731&single=true"
+  "timetable": [],
+  "note": "Fizik bölümü güncel haftalık ders programı (Google E-Tablolar).",
+  "timetable_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=1906922731&single=true"
     },
     {
       "name": "Matematik",
