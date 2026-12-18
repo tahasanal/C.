@@ -702,8 +702,10 @@
     .portal-next-event strong { display: block; font-size: 12px; line-height: 1.4; }
     .portal-next-event small { display: block; margin-top: 3px; color: #e2d3ba; font-size: 10px; }
 
-    /* Bölümler ve Kaydırma Animasyonları */
-    .portal-section { margin: 42px auto; scroll-margin-top: 86px; }
+    /* Bölümler ve Kaydırma Animasyonları (Daha Ferah Boşluklar) */
+    .portal-section { margin: 72px auto; scroll-margin-top: 86px; }
+    #akademik, #dersler { margin: 88px auto; }
+
     .reveal {
       opacity: 0;
       transform: translateY(24px);
@@ -843,7 +845,7 @@
     .portal-info-card p { margin-top: 8px; color: var(--portal-muted); font-size: 12px; line-height: 1.65; }
     .portal-info-card .portal-button { width: 100%; margin-top: 15px; }
 
-    /* Ders Programları */
+    /* Ders Programları ve Sınav Takvimi Sekmeleri */
     .portal-dept-box { padding: 22px; }
     .portal-dept-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
     .portal-dept-controls select {
@@ -868,6 +870,33 @@
     @keyframes deptFade {
       from { opacity: 0; transform: translateY(10px); }
       to   { opacity: 1; transform: translateY(0); }
+    }
+    .dept-tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      margin-bottom: 14px;
+      border-radius: 13px;
+      background: var(--portal-table-head);
+      border: 1px solid var(--portal-line);
+    }
+    .dept-tab {
+      padding: 8px 15px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--portal-muted);
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .dept-tab:hover { color: var(--portal-ink); }
+    .dept-tab.is-active {
+      background: var(--portal-primary-grad);
+      color: #fdf6e9;
+      box-shadow: 0 4px 12px var(--portal-primary-shadow);
     }
     .portal-dept-note { color: var(--portal-muted); font-size: 12.5px; line-height: 1.6; }
     .portal-dept-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
@@ -925,7 +954,7 @@
     .campus-photo-caption strong { display: block; font-size: 13.5px; font-weight: 850; }
     .campus-photo-caption small { display: block; margin-top: 2px; font-size: 11px; color: rgba(240, 227, 204, 0.86); }
 
-    /* 3B Rehber Banner (Arka Planda Fakülte Fotoğrafı) */
+    /* 3B Rehber Banner (Düzeltilmiş yüksek kontrast + yedek koyu zemin) */
     .portal-map-banner {
       position: relative;
       overflow: hidden;
@@ -935,10 +964,12 @@
       align-items: center;
       padding: 30px 32px;
       border-radius: 22px;
+      background-color: #3a2417;
       color: #fdf6e9;
-      border: 1px solid rgba(232, 209, 167, 0.25);
+      border: 1px solid rgba(232, 209, 167, 0.28);
       box-shadow: var(--portal-shadow);
     }
+    body[data-portal-theme="soft"] .portal-map-banner { background-color: #13314d; }
     .portal-map-banner-bg {
       position: absolute;
       inset: 0;
@@ -955,12 +986,28 @@
       background: var(--portal-banner-overlay);
       z-index: 1;
     }
-    .portal-map-banner > div,
+    .portal-map-banner-content,
     .portal-map-banner > button { position: relative; z-index: 2; }
-    .portal-map-banner h2 { font-size: 22px; line-height: 1.2; font-weight: 850; letter-spacing: -.03em; }
-    .portal-map-banner p { max-width: 650px; margin-top: 8px; color: rgba(248, 238, 220, 0.86); font-size: 12px; line-height: 1.65; }
-    .portal-map-banner .portal-button { white-space: nowrap; background: #e8d1a7; color: #452d1c; }
-    .portal-map-banner .portal-button:hover { background: #f5e5c4; }
+    .portal-map-banner h2 {
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 850;
+      letter-spacing: -.03em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+    .portal-map-banner p {
+      max-width: 650px;
+      margin-top: 8px;
+      color: rgba(248, 238, 220, 0.90);
+      font-size: 12px;
+      line-height: 1.65;
+    }
+    .portal-map-banner .portal-button {
+      white-space: nowrap;
+      background: var(--portal-next-badge-bg);
+      color: var(--portal-next-badge-ink);
+    }
+    .portal-map-banner .portal-button:hover { filter: brightness(1.06); }
 
     /* Hızlı Kartlar */
     .portal-quick-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 11px; }
@@ -1114,7 +1161,8 @@
       .portal-hero { grid-template-columns: 1fr; gap: 18px; margin-top: 14px; padding: 24px 20px; min-height: 0; border-radius: 20px; }
       .portal-hero h1 { font-size: 30px; }
       .portal-hero-side { justify-self: stretch; width: 100%; }
-      .portal-section { margin: 30px auto; }
+      .portal-section { margin: 48px auto; }
+      #akademik, #dersler { margin: 58px auto; }
       .portal-section-heading { align-items: flex-start; flex-direction: column; gap: 6px; }
       .portal-section-heading p { text-align: left; }
       .portal-quick-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
@@ -1259,8 +1307,8 @@
 
       <section class="portal-section reveal" id="dersler">
         <div class="portal-section-heading">
-          <div><div class="portal-kicker">Bölümlere göre</div><h2>Ders programları</h2></div>
-          <p>Önce bölümünü seç; ilgili ders programı site_data.json dosyasından yüklenir.</p>
+          <div><div class="portal-kicker">Bölümlere göre</div><h2>Ders programları ve sınav takvimi</h2></div>
+          <p>Önce bölümünü seç; ilgili ders programı ve varsa sınav takvimi site_data.json dosyasından yüklenir.</p>
         </div>
         <div class="portal-panel portal-dept-box">
           <div class="portal-dept-controls">
@@ -1310,7 +1358,7 @@
         <div class="portal-map-banner">
           <div class="portal-map-banner-bg" aria-hidden="true"></div>
           <div class="portal-map-banner-overlay" aria-hidden="true"></div>
-          <div>
+          <div class="portal-map-banner-content">
             <h2>3B Bina Rehberi</h2>
             <p>Bina modeli yalnızca butona bastığında yüklenir ve ayrı ekranda açılır. Mevcut şema örnektir; gerçek bina ve oda konumlarıyla doğrulanana kadar yön bulma amacıyla kullanılmamalıdır.</p>
           </div>
@@ -1669,21 +1717,36 @@
     select.append(new Option('— Bölüm seçiniz —', ''));
     rows.forEach((dep, idx) => select.append(new Option(dep.name, String(idx))));
 
-    function showSelectedDepartment(indexValue) {
-      result.replaceChildren();
-      const wrap = make('div', 'dept-fade-in');
+    function buildSheetView(url, noteText, titleText) {
+      const box = make('div', 'dept-fade-in');
+      const headerBar = make('div', 'portal-dept-actions');
+      headerBar.append(make('p', 'portal-dept-note', noteText));
 
-      if (indexValue === '') {
-        wrap.append(make('div', 'portal-dept-note', 'Ders programını görmek için yukarıdan bir bölüm seç.'));
-        result.append(wrap);
-        return;
+      if (url && safeUrl(url)) {
+        const cleanUrl = safeUrl(url);
+        const link = make('a', 'portal-button portal-button-primary', 'Yeni sekmede aç ↗');
+        link.href = cleanUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        headerBar.append(link);
+        box.append(headerBar);
+
+        const iframe = document.createElement('iframe');
+        iframe.className = 'portal-sheet-frame';
+        iframe.src = cleanUrl;
+        iframe.title = titleText;
+        iframe.loading = 'lazy';
+        box.append(iframe);
+      } else {
+        box.append(headerBar);
       }
+      return box;
+    }
 
-      const dep = rows[Number(indexValue)];
-      if (!dep) return;
-
+    function buildTimetableView(dep) {
       const entries = Array.isArray(dep.timetable) ? dep.timetable : [];
       if (entries.length > 0) {
+        const box = make('div', 'dept-fade-in');
         const tableWrap = make('div', 'portal-timetable-wrap');
         const table = make('table', 'portal-timetable-table');
         const thead = document.createElement('thead');
@@ -1705,29 +1768,61 @@
         });
         table.append(tbody);
         tableWrap.append(table);
-        wrap.append(tableWrap);
+        box.append(tableWrap);
+        return box;
+      }
+      return buildSheetView(
+        dep.timetable_url,
+        dep.note || `${dep.name} bölümü için ders programı henüz eklenmedi.`,
+        `${dep.name} Haftalık Ders Programı`
+      );
+    }
+
+    function showSelectedDepartment(indexValue) {
+      result.replaceChildren();
+      const wrap = make('div', 'dept-fade-in');
+
+      if (indexValue === '') {
+        wrap.append(make('div', 'portal-dept-note', 'Ders programını görmek için yukarıdan bir bölüm seç.'));
+        result.append(wrap);
+        return;
+      }
+
+      const dep = rows[Number(indexValue)];
+      if (!dep) return;
+
+      const hasExam = Boolean(dep.exam_schedule_url && safeUrl(dep.exam_schedule_url));
+      const contentHost = make('div');
+
+      if (hasExam) {
+        const tabs = make('div', 'dept-tabs');
+        const btnDers = make('button', 'dept-tab is-active', 'Ders Programı');
+        const btnSinav = make('button', 'dept-tab', 'Sınav Takvimi');
+        btnDers.type = 'button';
+        btnSinav.type = 'button';
+
+        const renderTab = (mode) => {
+          btnDers.classList.toggle('is-active', mode === 'ders');
+          btnSinav.classList.toggle('is-active', mode === 'sinav');
+          contentHost.replaceChildren(
+            mode === 'ders'
+              ? buildTimetableView(dep)
+              : buildSheetView(
+                  dep.exam_schedule_url,
+                  dep.exam_note || `${dep.name} bölümü güncel sınav takvimi.`,
+                  `${dep.name} Sınav Takvimi`
+                )
+          );
+        };
+
+        btnDers.addEventListener('click', () => renderTab('ders'));
+        btnSinav.addEventListener('click', () => renderTab('sinav'));
+        tabs.append(btnDers, btnSinav);
+        wrap.append(tabs, contentHost);
+        renderTab('ders');
       } else {
-        const headerBar = make('div', 'portal-dept-actions');
-        headerBar.append(make('p', 'portal-dept-note', dep.note || `${dep.name} bölümü için ders programı henüz eklenmedi.`));
-
-        if (dep.timetable_url && safeUrl(dep.timetable_url)) {
-          const url = safeUrl(dep.timetable_url);
-          const link = make('a', 'portal-button portal-button-primary', 'Yeni sekmede aç ↗');
-          link.href = url;
-          link.target = '_blank';
-          link.rel = 'noopener';
-          headerBar.append(link);
-          wrap.append(headerBar);
-
-          const iframe = document.createElement('iframe');
-          iframe.className = 'portal-sheet-frame';
-          iframe.src = url;
-          iframe.title = `${dep.name} Haftalık Ders Programı`;
-          iframe.loading = 'lazy';
-          wrap.append(iframe);
-        } else {
-          wrap.append(headerBar);
-        }
+        contentHost.append(buildTimetableView(dep));
+        wrap.append(contentHost);
       }
 
       result.append(wrap);
