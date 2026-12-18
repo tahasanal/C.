@@ -1,5 +1,5 @@
 {
-  "updated_at": "",
+  "updated_at": "2026-12-18",
   "events": [],
   "academic_calendar": [
     {
@@ -32,11 +32,11 @@
   "departments": [
     {
       "name": "Fizik",
-  "timetable": [],
-  "note": "Fizik bölümü güncel haftalık ders programı (Google E-Tablolar).",
-  "exam_note": "Fizik Bölümü Güncel Sınav Takvimi (Google E-Tablolar).",
-  "exam_schedule_url":"https://docs.google.com/spreadsheets/d/e/2PACX-1vRQyuU9DxMrEYJOrJ60zp0ufObrzwPeLt4eQrkA4duMG-SgdtRlhb0zFnIC2ws0DYRw5ypgWuofa5dZ/pubhtml?gid=2003354036&single=true"
-  "timetable_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=1906922731&single=true"
+      "timetable": [],
+      "note": "Fizik bölümü güncel haftalık ders programı (Google E-Tablolar).",
+      "exam_note": "Fizik Bölümü Güncel Sınav Takvimi (Google E-Tablolar).",
+      "exam_schedule_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRQyuU9DxMrEYJOrJ60zp0ufObrzwPeLt4eQrkA4duMG-SgdtRlhb0zFnIC2ws0DYRw5ypgWuofa5dZ/pubhtml?gid=2003354036&single=true",
+      "timetable_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=1906922731&single=true"
     },
     {
       "name": "Matematik",
