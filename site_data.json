@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-18",
+  "updated_at": "2026-12-19T15:22:17",
   "events": [],
   "academic_calendar": [
     {
@@ -33,10 +33,8 @@
     {
       "name": "Fizik",
       "timetable": [],
-      "note": "Fizik bölümü güncel haftalık ders programı (Google E-Tablolar).",
-      "exam_note": "Fizik Bölümü Güncel Sınav Takvimi (Google E-Tablolar).",
-      "exam_schedule_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRQyuU9DxMrEYJOrJ60zp0ufObrzwPeLt4eQrkA4duMG-SgdtRlhb0zFnIC2ws0DYRw5ypgWuofa5dZ/pubhtml?gid=2003354036&single=true",
-      "timetable_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=1906922731&single=true"
+      "note": "Kaynak: ÇOMÜ Fizik Google Sheets (Son güncelleme: 17.12.2026 22:33)",
+      "timetable_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=2070577976&single=true"
     },
     {
       "name": "Matematik",
@@ -72,6 +70,278 @@
       "name": "İnşaat Mühendisliği",
       "timetable": [],
       "note": "İnşaat Mühendisliği haftalık ders programı eklenecek."
+    }
+  ],
+  "academic_staff": [
+    {
+      "harita_oda": "A-101",
+      "unvan": "Prof.Dr.",
+      "ad": "Murat ERTÜRK",
+      "gorev": "Bölüm Başkanı",
+      "anabilim": "Atom ve Molekül Fiz.",
+      "tel": "19070",
+      "gercek_oda": "204",
+      "email": "merturk@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-102",
+      "unvan": "Prof.Dr.",
+      "ad": "İsmail TARHAN",
+      "gorev": "Atom ve Molekül Fiziği ABD Bşk.",
+      "anabilim": "Atom ve Molekül Fiz.",
+      "tel": "19072",
+      "gercek_oda": "007",
+      "email": "ismailtarhan@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-103",
+      "unvan": "Prof.Dr.",
+      "ad": "Serhat ÖZDER",
+      "gorev": "",
+      "anabilim": "Katıhal Fiziği",
+      "tel": "19040",
+      "gercek_oda": "220",
+      "email": "sozder@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-104",
+      "unvan": "Prof.Dr.",
+      "ad": "Ahmet ERDEM",
+      "gorev": "",
+      "anabilim": "Astrofizik",
+      "tel": "19022",
+      "gercek_oda": "121",
+      "email": "aerdem@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-105",
+      "unvan": "Prof.Dr.",
+      "ad": "Caner ÇİÇEK",
+      "gorev": "Yüksek Enerji ve Plazma Fiziği ABD Bşk.",
+      "anabilim": "Yüksek Enerji ve Plazma Fiz.",
+      "tel": "19024",
+      "gercek_oda": "123",
+      "email": "ccicek@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-106",
+      "unvan": "Prof.Dr.",
+      "ad": "Faruk SOYDUGAN",
+      "gorev": "",
+      "anabilim": "Astrofizik",
+      "tel": "19040",
+      "gercek_oda": "220",
+      "email": "fsoydugan@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-107",
+      "unvan": "Prof.Dr.",
+      "ad": "Esin SOYDUGAN",
+      "gorev": "Astrofizik ABD Bşk.",
+      "anabilim": "Astrofizik",
+      "tel": "19040",
+      "gercek_oda": "220",
+      "email": "esoydugan@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-108",
+      "unvan": "Prof.Dr.",
+      "ad": "Vildan BİLGİN",
+      "gorev": "",
+      "anabilim": "Katıhal Fiziği",
+      "tel": "",
+      "gercek_oda": "117",
+      "email": "vbilgin@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-109",
+      "unvan": "Prof.Dr.",
+      "ad": "Hüseyin ÇAVUŞ",
+      "gorev": "",
+      "anabilim": "Yüksek Enerji ve Plazma Fiz.",
+      "tel": "19098",
+      "gercek_oda": "123",
+      "email": "h_cavus@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-201",
+      "unvan": "Prof.Dr.",
+      "ad": "Kıvanç SEL",
+      "gorev": "Katıhal Fiziği ABD Bşk.",
+      "anabilim": "Katıhal Fiziği",
+      "tel": "19083",
+      "gercek_oda": "106",
+      "email": "kivanc@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-202",
+      "unvan": "Prof.Dr.",
+      "ad": "E. Dilara ATALAY",
+      "gorev": "Nükleer Fizik ABD Bşk.",
+      "anabilim": "Nükleer Fizik",
+      "tel": "",
+      "gercek_oda": "117",
+      "email": "edatalay@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-203",
+      "unvan": "Prof.Dr.",
+      "ad": "Ayşe KÜÇÜKARSLAN",
+      "gorev": "",
+      "anabilim": "Nükleer Fizik",
+      "tel": "19087",
+      "gercek_oda": "109",
+      "email": "akucukarslan@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-204",
+      "unvan": "Prof.Dr.",
+      "ad": "Emre COŞKUN",
+      "gorev": "",
+      "anabilim": "Katıhal Fiziği",
+      "tel": "19070",
+      "gercek_oda": "204",
+      "email": "ecoskun@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-205",
+      "unvan": "Prof.Dr.",
+      "ad": "Sezgin AYGÜN",
+      "gorev": "Matematiksel Fizik ABD Bşk.",
+      "anabilim": "Matematiksel Fizik",
+      "tel": "19005",
+      "gercek_oda": "007",
+      "email": "saygun@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-206",
+      "unvan": "Prof.Dr.",
+      "ad": "Melis ULU DOĞRU",
+      "gorev": "Lisansüstü Eğitim Enstitüsü Müdürü",
+      "anabilim": "Matematiksel Fizik",
+      "tel": "19074",
+      "gercek_oda": "010",
+      "email": "melisulu@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-207",
+      "unvan": "Doç.Dr.",
+      "ad": "Filiz KAHRAMAN ALİÇAVUŞ",
+      "gorev": "Genel Fizik ABD Bşk.",
+      "anabilim": "Genel Fizik",
+      "tel": "19087",
+      "gercek_oda": "109",
+      "email": "filizkahraman@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-208",
+      "unvan": "Doç.Dr.",
+      "ad": "Sibel ŞEN",
+      "gorev": "",
+      "anabilim": "Atom ve Molekül Fiz.",
+      "tel": "19074",
+      "gercek_oda": "010",
+      "email": "sozmaya@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-209",
+      "unvan": "Doç.Dr.",
+      "ad": "Ahmet BULUT",
+      "gorev": "",
+      "anabilim": "Genel Fizik",
+      "tel": "19013",
+      "gercek_oda": "106",
+      "email": "abulut@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-301",
+      "unvan": "Doç.Dr.",
+      "ad": "Oğuz ÖZTÜRK",
+      "gorev": "Bölüm Başkan Yardımcısı",
+      "anabilim": "Astrofizik",
+      "tel": "19022",
+      "gercek_oda": "121",
+      "email": "oguzozturk@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-302",
+      "unvan": "Doç.Dr.",
+      "ad": "Fahri ALİÇAVUŞ",
+      "gorev": "Bölüm Başkan Yardımcısı",
+      "anabilim": "Astrofizik",
+      "tel": "19087",
+      "gercek_oda": "109",
+      "email": "fahrialicavus@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-303",
+      "unvan": "Doç.Dr.",
+      "ad": "İbrahim GÜNEŞ",
+      "gorev": "",
+      "anabilim": "Katıhal Fiziği",
+      "tel": "",
+      "gercek_oda": "117",
+      "email": "ibrahimgunes@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-304",
+      "unvan": "Öğr.Gör.Dr.",
+      "ad": "Mehmet TÜYSÜZ",
+      "gorev": "",
+      "anabilim": "Astrofizik",
+      "tel": "19027",
+      "gercek_oda": "126",
+      "email": "mehmettuysuz@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-305",
+      "unvan": "Arş.Gör.Dr.",
+      "ad": "Betül ATALAY",
+      "gorev": "",
+      "anabilim": "Katıhal Fiziği",
+      "tel": "19047",
+      "gercek_oda": "226",
+      "email": "batalay@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-306",
+      "unvan": "Arş.Gör.Dr.",
+      "ad": "Afşar KABAŞ",
+      "gorev": "",
+      "anabilim": "Genel Fizik",
+      "tel": "",
+      "gercek_oda": "009",
+      "email": "akabas@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-307",
+      "unvan": "Arş.Gör.Dr.",
+      "ad": "Naci ERKAN",
+      "gorev": "",
+      "anabilim": "Astrofizik",
+      "tel": "",
+      "gercek_oda": "009",
+      "email": "nacierkan@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-308",
+      "unvan": "Arş. Gör.",
+      "ad": "Sabri GÜNDÜZ",
+      "gorev": "",
+      "anabilim": "Matematiksel Fizik",
+      "tel": "",
+      "gercek_oda": "009",
+      "email": "sabri.gunduz@comu.edu.tr"
+    },
+    {
+      "harita_oda": "A-309",
+      "unvan": "",
+      "ad": "Mustafa Arslan",
+      "gorev": "Sekreterlik",
+      "anabilim": "",
+      "tel": "19181",
+      "gercek_oda": "202",
+      "email": "myarslan@comu.edu.tr"
     }
   ]
 }
