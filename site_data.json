@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-19T15:22:17",
+  "updated_at": "2026-12-19T15:39:03",
   "events": [],
   "academic_calendar": [
     {
@@ -33,8 +33,10 @@
     {
       "name": "Fizik",
       "timetable": [],
-      "note": "Kaynak: ÇOMÜ Fizik Google Sheets (Son güncelleme: 17.12.2026 22:33)",
-      "timetable_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=2070577976&single=true"
+      "note": "Kaynak: ÇOMÜ Fizik 2026–2027 Güz Lisans Ders Programı (Google Sheets)",
+      "timetable_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=1906922731&single=true&widget=true&headers=false",
+      "exam_note": "Kaynak: ÇOMÜ Fizik 2026–2027 Güz Final Sınav Programı (Google Sheets)",
+      "exam_schedule_url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRQyuU9DxMrEYJOrJ60zp0ufObrzwPeLt4eQrkA4duMG-SgdtRlhb0zFnIC2ws0DYRw5ypgWuofa5dZ/pubhtml?gid=2003354036&single=true&widget=true&headers=false"
     },
     {
       "name": "Matematik",
