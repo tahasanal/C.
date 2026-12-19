@@ -1,6 +1,24 @@
 {
   "updated_at": "2026-12-19T15:39:03",
-  "events": [],
+  "events": [
+      "events": [
+    {
+      "date": "2026-12-21",
+      "title": "Sitenin Açılışı - Deneme",
+      "category": "Duyuru",
+      "time": "14:00",
+      "description": "HavaSoguk",
+      "url": "https://ets.comu.edu.tr/"
+    },
+    {
+      "date": "2026-12-24",
+      "title": "Site Acılısı",
+      "category": "Seminer",
+      "time": "15:30",
+      "description": "Fen-Edebiyat Konferans Salonu"
+    }
+  ],
+  ],
   "academic_calendar": [
     {
       "date": "2026-12-25",
@@ -10,8 +28,8 @@
     },
     {
       "date": "2026-12-12-21",
-      "label": "21 aralık 2026"
-      "title": "Sitenin Acilisi-Denemem",
+      "label": "21 aralık 2026",
+      "title": "Sitenin Acilisi-Denemem-akedemiktakvim",
       "description": "almost almost almost"
     },
     {
