@@ -427,7 +427,8 @@
     }
     .portal-button:hover { transform: translateY(-2px); }
     .portal-button:active { transform: translateY(0) scale(0.98); }
-    .portal-button-primary {
+    .portal-button-primary,
+    .portal a.portal-button-primary {
       color: #fdf6e9;
       background: var(--portal-primary-grad);
       box-shadow: 0 9px 20px var(--portal-primary-shadow);
@@ -2554,7 +2555,14 @@
         { date: "2027-02-15", label: "15 Şubat 2027", title: "Bahar yarıyılı derslerinin başlangıcı", description: "2026–2027 bahar dönemi." }
       ],
       departments: [
-        { name: "Fizik", timetable: [], note: "Kaynak: ÇOMÜ Fizik Google Sheets (Son güncelleme: 17.12.2026 22:33)", timetable_url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=2070577976&single=true" },
+        {
+          name: "Fizik",
+          timetable: [],
+          note: "Kaynak: ÇOMÜ Fizik 2026–2027 Güz Lisans Ders Programı (Google Sheets)",
+          timetable_url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTmK9ZPB_HTRNiAF0cXTuJYuviRpH43qqnEGrPeNF1pjsgIQktZWdiZqa_--5a981q97XqrOSNhXMPQ/pubhtml?gid=1906922731&single=true&widget=true&headers=false",
+          exam_note: "Kaynak: ÇOMÜ Fizik 2026–2027 Güz Final Sınav Programı (Google Sheets)",
+          exam_schedule_url: "https://docs.google.com/spreadsheets/d/e/2PACX-1vRQyuU9DxMrEYJOrJ60zp0ufObrzwPeLt4eQrkA4duMG-SgdtRlhb0zFnIC2ws0DYRw5ypgWuofa5dZ/pubhtml?gid=2003354036&single=true&widget=true&headers=false"
+        },
         { name: "Matematik", timetable: [], note: "Matematik bölümü haftalık ders programı eklenecek." },
         { name: "Kimya", timetable: [], note: "Kimya bölümü haftalık ders programı eklenecek." },
         { name: "Biyoloji", timetable: [], note: "Biyoloji bölümü haftalık ders programı eklenecek." },
@@ -3175,36 +3183,36 @@
         if (!dep) return;
         try { localStorage.setItem('comu_last_dept_v2', dep.name); } catch {}
 
-        const hasExam = Boolean((dep.exam_schedule_url && safeUrl(dep.exam_schedule_url)) || (Array.isArray(dep.exam_schedule) && dep.exam_schedule.length));
         const contentHost = make('div');
+        const tabs = make('div', 'dept-tabs');
+        const btnDers = make('button', 'dept-tab is-active', '📅 Ders Programı');
+        const btnSinav = make('button', 'dept-tab', '📝 Sınav Takvimi');
+        btnDers.type = 'button';
+        btnSinav.type = 'button';
 
-        if (hasExam) {
-          const tabs = make('div', 'dept-tabs');
-          const btnDers = make('button', 'dept-tab is-active', 'Ders Programı');
-          const btnSinav = make('button', 'dept-tab', 'Sınav Takvimi');
-          btnDers.type = 'button'; btnSinav.type = 'button';
-          const renderTab = (mode) => {
-            btnDers.classList.toggle('is-active', mode === 'ders');
-            btnSinav.classList.toggle('is-active', mode === 'sinav');
-            if (mode === 'ders') {
-              contentHost.replaceChildren(buildTimetableView(dep));
-            } else if (Array.isArray(dep.exam_schedule) && dep.exam_schedule.length) {
-              contentHost.replaceChildren(buildTimetableView({ name: dep.name, timetable: dep.exam_schedule }));
-            } else {
-              contentHost.replaceChildren(
-                buildSheetView(dep.exam_schedule_url, dep.exam_note || `${dep.name} bölümü güncel sınav takvimi.`, `${dep.name} Sınav Takvimi`)
-              );
-            }
-          };
-          btnDers.addEventListener('click', () => renderTab('ders'));
-          btnSinav.addEventListener('click', () => renderTab('sinav'));
-          tabs.append(btnDers, btnSinav);
-          wrap.append(tabs, contentHost);
-          renderTab('ders');
-        } else {
-          contentHost.append(buildTimetableView(dep));
-          wrap.append(contentHost);
-        }
+        const renderTab = (mode) => {
+          btnDers.classList.toggle('is-active', mode === 'ders');
+          btnSinav.classList.toggle('is-active', mode === 'sinav');
+          if (mode === 'ders') {
+            contentHost.replaceChildren(buildTimetableView(dep));
+          } else if (Array.isArray(dep.exam_schedule) && dep.exam_schedule.length) {
+            contentHost.replaceChildren(buildTimetableView({ name: dep.name, timetable: dep.exam_schedule }));
+          } else {
+            contentHost.replaceChildren(
+              buildSheetView(
+                dep.exam_schedule_url,
+                dep.exam_note || `${dep.name} bölümü için sınav takvimi henüz site_data.json dosyasına eklenmedi.`,
+                `${dep.name} Sınav Takvimi`
+              )
+            );
+          }
+        };
+
+        btnDers.addEventListener('click', () => renderTab('ders'));
+        btnSinav.addEventListener('click', () => renderTab('sinav'));
+        tabs.append(btnDers, btnSinav);
+        wrap.append(tabs, contentHost);
+        renderTab('ders');
         result.append(wrap);
       }
 
