@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>ÇOMÜ Kampüs Pusulası | Öğrenci Yardım Merkezi &amp; 3B Bina Rehberi</title>
   <meta name="description" content="Çanakkale Onsekiz Mart Üniversitesi Terzioğlu Yerleşkesi için öğrenci portalı, akademik takvim, bölüm ders programları, GANO hesaplayıcı ve interaktif 3B bina rehberi." />
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
   <script type="importmap">
   {
     "imports": {
@@ -1937,6 +1938,182 @@
       border: 2px solid #38bdf8;
       box-shadow: 0 6px 16px rgba(15, 23, 42, 0.32);
       white-space: nowrap;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .entrance-label.is-here {
+      background: linear-gradient(135deg, #065f46, #059669);
+      border-color: #facc15;
+      font-size: 12px;
+      padding: 6px 13px;
+      box-shadow: 0 0 0 4px rgba(250, 204, 21, 0.32), 0 10px 26px rgba(5, 150, 105, 0.48);
+    }
+
+    /* QR Kod Giriş Modalı */
+    .qr-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 230;
+      background: rgba(15, 10, 6, 0.64);
+      backdrop-filter: blur(10px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+    .qr-backdrop.open { display: flex; animation: fadeIn 0.18s ease; }
+    .qr-modal {
+      width: min(760px, 100%);
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 22px;
+      background: var(--portal-card-solid);
+      border: 1px solid var(--portal-line);
+      box-shadow: 0 28px 72px rgba(0, 0, 0, 0.45);
+      color: var(--portal-ink);
+      padding: 22px 24px 24px;
+    }
+    .qr-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .qr-modal-head h3 { font-size: 20px; font-weight: 800; }
+    .qr-modal-head p { font-size: 12.5px; color: var(--portal-muted); margin-top: 4px; line-height: 1.5; }
+    .qr-close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      border: 1px solid var(--portal-line);
+      background: var(--portal-card);
+      color: var(--portal-ink);
+      font-size: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .qr-url-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      background: var(--portal-table-head);
+      border: 1px solid var(--portal-line);
+      margin-bottom: 16px;
+    }
+    .qr-url-bar label { font-size: 11.5px; font-weight: 700; color: var(--portal-muted); white-space: nowrap; }
+    .qr-url-bar input {
+      flex: 1;
+      min-width: 220px;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--portal-line);
+      background: var(--portal-input-bg);
+      color: var(--portal-ink);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      outline: none;
+    }
+    .qr-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .qr-card {
+      padding: 18px;
+      border-radius: 18px;
+      background: var(--portal-card);
+      border: 1px solid var(--portal-line);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+    .qr-card-badge {
+      padding: 4px 11px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .qr-card-badge.student { background: rgba(236, 72, 153, 0.14); color: #be185d; }
+    .qr-card-badge.prof { background: rgba(225, 29, 72, 0.14); color: #be123c; }
+    .qr-card h4 { font-size: 16px; font-weight: 800; }
+    .qr-card small { font-size: 11.5px; color: var(--portal-muted); line-height: 1.45; }
+    .qr-box {
+      width: 204px;
+      height: 204px;
+      padding: 12px;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 2px solid rgba(15, 23, 42, 0.10);
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.10);
+      display: grid;
+      place-items: center;
+    }
+    .qr-box canvas, .qr-box svg { width: 100%; height: 100%; display: block; }
+    .qr-link-preview {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 9px;
+      background: var(--portal-table-head);
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--portal-muted);
+      word-break: break-all;
+    }
+    .qr-actions { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; }
+    .qr-actions button { flex: 1; min-width: 96px; }
+    .qr-modal-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--portal-line);
+      font-size: 11.5px;
+      color: var(--portal-muted);
+    }
+    .map-qr-top-btn {
+      position: fixed;
+      top: 14px;
+      left: 196px;
+      z-index: 80;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border: 1px solid var(--border-glass);
+      border-radius: 13px;
+      color: var(--text-main);
+      background: var(--bg-solid);
+      box-shadow: var(--shadow);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+    }
+    .map-qr-top-btn:hover { transform: translateY(-1px); }
+    .entrance-quick-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .entrance-quick-chip {
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-soft);
+      color: var(--text-main);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .entrance-quick-chip:hover { border-color: #3b82f6; }
+    @media (max-width: 720px) {
+      .qr-grid { grid-template-columns: 1fr; }
+      .map-qr-top-btn { top: 10px; left: 162px; padding: 8px 10px; font-size: 11px; }
     }
 
     /* ==========================================================================
@@ -2047,6 +2224,7 @@
       <a href="#akademik">🎓 Akademik Takvim <span>→</span></a>
       <a href="#dersler">📚 Ders Programları <span>→</span></a>
       <a href="#araclar">🧮 Öğrenci Araçları (GANO) <span>→</span></a>
+      <button type="button" data-open-qr>📱 QR Giriş Kodları <span>↗</span></button>
       <button type="button" data-open-map>🧭 3B Bina Rehberini Başlat <span>↗</span></button>
       <a href="https://ubys.comu.edu.tr/" target="_blank" rel="noopener">🏛️ ÜBYS Giriş <span>↗</span></a>
     </div>
@@ -2064,6 +2242,7 @@
 
           <div class="portal-hero-actions">
             <button class="portal-button portal-button-primary" type="button" data-open-map>3B Bina Rehberi <span aria-hidden="true">↗</span></button>
+            <button class="portal-button portal-button-light" type="button" data-open-qr>📱 QR Giriş Kodları</button>
             <a class="portal-button portal-button-light" href="#dersler">Ders Programları <span aria-hidden="true">↓</span></a>
             <a class="portal-button portal-button-light" href="#araclar">GANO &amp; Araçlar <span aria-hidden="true">↓</span></a>
           </div>
@@ -2328,12 +2507,15 @@
               <p>Çizilen kat planına birebir uygun 3 katlı interaktif model. Oda-oda en kısa yürüyüş rotası, katları havada ayırma (exploded view), canlı 2B mini kroki, 3 atmosfer ışığı ve doğrudan oda linki paylaşımıyla yön bulmayı kolaylaştırır.</p>
               <div class="banner-features">
                 <span class="banner-feat-tag">🧭 Dijkstra En Kısa Rota</span>
+                <span class="banner-feat-tag">📱 QR Kapı Girişleri</span>
                 <span class="banner-feat-tag">🏢 Katları Ayır (Exploded)</span>
                 <span class="banner-feat-tag">🗺️ İnteraktif 2B Mini Kroki</span>
-                <span class="banner-feat-tag">🌅 Gündüz / Gün Batımı / Gece</span>
               </div>
             </div>
-            <button class="portal-button" type="button" data-open-map>3B Rehberi Başlat <span aria-hidden="true">↗</span></button>
+            <div style="display:flex;flex-direction:column;gap:8px;position:relative;z-index:2;">
+              <button class="portal-button" type="button" data-open-map>3B Rehberi Başlat <span aria-hidden="true">↗</span></button>
+              <button class="portal-button portal-button-light" type="button" data-open-qr style="background:rgba(255,255,255,0.16);color:#fdf6e9;border-color:rgba(232,209,167,0.36);">📱 QR Giriş Kodları</button>
+            </div>
           </div>
         </section>
 
@@ -2362,7 +2544,7 @@
           <div>
             <strong>ÇOMÜ Kampüs Pusulası • v2</strong>
             <p>Öğrencilerin resmî bağlantılara ve kampüs bilgilerine daha kolay ulaşması için hazırlanmış bağımsız yardımcı arayüzdür. Çanakkale Onsekiz Mart Üniversitesi'nin resmî web sitesi değildir. Resmî işlemlerde üniversitenin sistemleri ve duyuruları esas alınmalıdır.</p>
-            <p class="portal-source-note" id="portalSourceStatus">Etkinlik, akademik takvim ve bölüm programları site_data.json dosyasından yüklenir. / Fizikte İleri Programlama Öğrencileri Hazırlamıştır</p>
+            <p class="portal-source-note" id="portalSourceStatus">Etkinlik, akademik takvim ve bölüm programları site_data.json dosyasından yüklenir.</p>
           </div>
           <div class="portal-footer-links">
             <a href="https://comu.edu.tr/" target="_blank" rel="noopener">ÇOMÜ Ana Sayfa ↗</a>
@@ -2406,6 +2588,58 @@
     </div>
   </div>
 
+  <!-- QR GİRİŞ KODLARI MODALI (ÖĞRENCİ & AKADEMİSYEN GİRİŞİ) -->
+  <div class="qr-backdrop" id="qrModalBackdrop" role="dialog" aria-modal="true" aria-label="QR giriş kodları">
+    <div class="qr-modal">
+      <div class="qr-modal-head">
+        <div>
+          <h3>📱 Bina Giriş QR Kodları</h3>
+          <p>Öğrenci veya Akademisyen giriş kapısındaki QR kod okutulduğunda 3B bina haritası otomatik açılır, okutulan giriş noktası <strong>"Buradasınız"</strong> olarak seçilir ve tüm rotalar oradan başlatılır.</p>
+        </div>
+        <button class="qr-close-btn" id="qrModalClose" type="button" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="qr-url-bar">
+        <label for="qrBaseUrlInput">Site Adresi:</label>
+        <input id="qrBaseUrlInput" type="url" placeholder="https://kullanici.github.io/bina-harita/" />
+        <button class="portal-button portal-button-light portal-button-sm" id="qrRegenerateBtn" type="button">Güncelle</button>
+      </div>
+
+      <div class="qr-grid">
+        <div class="qr-card">
+          <span class="qr-card-badge student">🎓 ÖĞRENCİ GİRİŞİ</span>
+          <h4>Öğrenci Girişi QR</h4>
+          <small>Köprü altı ana öğrenci giriş kapısına asılır. Okutulduğunda 3B haritada Öğrenci Girişi seçilir.</small>
+          <div class="qr-box" id="qrBoxStudent"></div>
+          <div class="qr-link-preview" id="qrUrlStudent"></div>
+          <div class="qr-actions">
+            <button class="portal-button portal-button-primary portal-button-sm" type="button" data-sim-entrance="ogrenci">3B'de Test Et</button>
+            <button class="portal-button portal-button-light portal-button-sm" type="button" data-dl-qr="ogrenci">PNG İndir</button>
+            <button class="portal-button portal-button-light portal-button-sm" type="button" data-copy-qr="ogrenci">Kopyala</button>
+          </div>
+        </div>
+
+        <div class="qr-card">
+          <span class="qr-card-badge prof">👨‍🏫 AKADEMİSYEN GİRİŞİ</span>
+          <h4>Akademisyen Girişi QR</h4>
+          <small>Batı (sol) akademik kanat girişine asılır. Okutulduğunda 3B haritada Öğretim Üyesi Girişi seçilir.</small>
+          <div class="qr-box" id="qrBoxProf"></div>
+          <div class="qr-link-preview" id="qrUrlProf"></div>
+          <div class="qr-actions">
+            <button class="portal-button portal-button-primary portal-button-sm" type="button" data-sim-entrance="akademisyen">3B'de Test Et</button>
+            <button class="portal-button portal-button-light portal-button-sm" type="button" data-dl-qr="akademisyen">PNG İndir</button>
+            <button class="portal-button portal-button-light portal-button-sm" type="button" data-copy-qr="akademisyen">Kopyala</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="qr-modal-foot">
+        <span>💡 GitHub Pages'te yayınladığında site adresi otomatik algılanır.</span>
+        <button class="portal-button portal-button-primary portal-button-sm" id="qrPrintBtn" type="button">🖨️ İki QR Afişi Yazdır</button>
+      </div>
+    </div>
+  </div>
+
   <!-- TOAST BİLDİRİMLERİ -->
   <div class="toast-host" id="toastHost" aria-live="polite"></div>
 
@@ -2414,6 +2648,7 @@
        ========================================================================= -->
   <div id="mapPortal" aria-label="3B bina rehberi">
     <button class="map-back-button" type="button" id="mapBackButton"><span aria-hidden="true">←</span> Portal Ana Sayfası</button>
+    <button class="map-qr-top-btn" type="button" data-open-qr title="Öğrenci ve Akademisyen QR kodları">📱 QR Kodlar</button>
     <div class="map-disclaimer">Bilgi: Bu, çizilen kat şemasına göre oluşturulmuş 3B etkileşimli bina rehberidir. Kısayollar: <b>1-3</b> Kat, <b>0</b> Tümü, <b>E</b> Katları Ayır, <b>T</b> Üstten, <b>M</b> Kroki, <b>R</b> Sıfırla.</div>
 
     <div class="loader" id="loader" role="status">
@@ -2814,18 +3049,21 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    /* --- 3B Harita Aç / Kapat & Deep-Link (#map/D-201) --- */
-    function openMap(targetRoomId = null) {
+    /* --- 3B Harita Aç / Kapat & Deep-Link (?giris=ogrenci | #map/D-201) --- */
+    function openMap(targetRoomId = null, entranceKey = null) {
       body.dataset.view = 'map';
       window.scrollTo(0, 0);
-      if (targetRoomId) {
+      if (entranceKey) {
+        const slug = entranceKey === 'ENTRANCE_PROF' ? 'akademisyen' : 'ogrenci';
+        try { history.replaceState(null, '', '#map/giris/' + slug); } catch {}
+      } else if (targetRoomId) {
         try { history.replaceState(null, '', '#map/' + encodeURIComponent(targetRoomId)); } catch {}
       } else if (!location.hash.startsWith('#map')) {
         try { history.replaceState(null, '', '#map'); } catch {}
       }
       if (typeof window.initCampus3D === 'function') {
         requestAnimationFrame(() => {
-          window.initCampus3D(targetRoomId);
+          window.initCampus3D({ roomId: targetRoomId, entrance: entranceKey });
         });
       }
     }
@@ -2834,7 +3072,7 @@
     function closeMap() {
       body.dataset.view = 'portal';
       if (location.hash.startsWith('#map')) {
-        try { history.replaceState(null, '', location.pathname + location.search); } catch {}
+        try { history.replaceState(null, '', location.pathname); } catch {}
       }
       renderHeroFavs();
     }
@@ -3573,6 +3811,7 @@
 
     const STATIC_SERVICES = [
       { title: '3B Bina Rehberini Başlat', sub: 'İnteraktif 3 katlı bina ve rota motoru', tag: '3B HARİTA', action: () => openMap() },
+      { title: 'QR Giriş Kodları (Öğrenci / Akademisyen)', sub: 'Kapı QR kodlarını görüntüle, indir veya test et', tag: 'QR KOD', action: () => openQrModal() },
       { title: 'GANO / Ortalama Hesaplayıcı', sub: 'ÇOMÜ 4.00 not sistemi hesaplama', tag: 'ARAÇ', action: () => { smoothScrollToTarget('#araclar'); document.querySelector('[data-tool-tab="gpa"]').click(); } },
       { title: 'Vize / Final Geçme Notu', sub: 'Finalden gereken minimum puanı bul', tag: 'ARAÇ', action: () => { smoothScrollToTarget('#araclar'); document.querySelector('[data-tool-tab="vf"]').click(); } },
       { title: 'ÜBYS — Öğrenci Bilgi Sistemi', sub: 'ubys.comu.edu.tr', tag: 'RESMÎ', action: () => window.open('https://ubys.comu.edu.tr/', '_blank', 'noopener') },
@@ -3685,12 +3924,198 @@
       if (lbBack.classList.contains('open') && e.key === 'Escape') {
         lbBack.classList.remove('open');
       }
+      if (qrModalBackdrop && qrModalBackdrop.classList.contains('open') && e.key === 'Escape') {
+        closeQrModal();
+      }
     });
 
-    /* URL Hash (#map veya #map/D-201) ile doğrudan 3B harita açılışı */
+    /* =========================================================================
+       QR KOD GİRİŞ SİSTEMİ (ÖĞRENCİ & AKADEMİSYEN GİRİŞİ)
+       ========================================================================= */
+    const QR_URL_STORAGE = 'comu_qr_base_url_v1';
+    const qrModalBackdrop = document.getElementById('qrModalBackdrop');
+    const qrBaseUrlInput = document.getElementById('qrBaseUrlInput');
+    const qrBoxStudent = document.getElementById('qrBoxStudent');
+    const qrBoxProf = document.getElementById('qrBoxProf');
+    const qrUrlStudent = document.getElementById('qrUrlStudent');
+    const qrUrlProf = document.getElementById('qrUrlProf');
+
+    function getDefaultBaseUrl() {
+      if (location.protocol === 'http:' || location.protocol === 'https:') {
+        return location.origin + location.pathname;
+      }
+      try {
+        const saved = localStorage.getItem(QR_URL_STORAGE);
+        if (saved) return saved;
+      } catch {}
+      return 'https://kullanici.github.io/bina-harita/';
+    }
+
+    function buildEntranceUrl(type) {
+      let base = (qrBaseUrlInput && qrBaseUrlInput.value.trim()) || getDefaultBaseUrl();
+      base = base.split('?')[0].split('#')[0];
+      return `${base}?giris=${type}`;
+    }
+
+    function makeQrSvg(text) {
+      if (typeof window.qrcode !== 'function') {
+        return `<div style="font-size:11px;color:#64748b;padding:12px;">QR kütüphanesi yüklenemedi. İnternet bağlantısını kontrol edin.</div>`;
+      }
+      const qr = window.qrcode(0, 'M');
+      qr.addData(text);
+      qr.make();
+      return qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+    }
+
+    function renderQrCodes() {
+      const sUrl = buildEntranceUrl('ogrenci');
+      const pUrl = buildEntranceUrl('akademisyen');
+      qrBoxStudent.innerHTML = makeQrSvg(sUrl);
+      qrBoxProf.innerHTML = makeQrSvg(pUrl);
+      qrUrlStudent.textContent = sUrl;
+      qrUrlProf.textContent = pUrl;
+      try {
+        if (qrBaseUrlInput.value.trim()) localStorage.setItem(QR_URL_STORAGE, qrBaseUrlInput.value.trim());
+      } catch {}
+    }
+
+    function openQrModal() {
+      if (!qrBaseUrlInput.value.trim()) qrBaseUrlInput.value = getDefaultBaseUrl();
+      renderQrCodes();
+      qrModalBackdrop.classList.add('open');
+    }
+    function closeQrModal() {
+      qrModalBackdrop.classList.remove('open');
+    }
+
+    function downloadQrPoster(type) {
+      if (typeof window.qrcode !== 'function') {
+        showToast('QR kütüphanesi hazır değil');
+        return;
+      }
+      const isProf = type === 'akademisyen';
+      const url = buildEntranceUrl(type);
+      const qr = window.qrcode(0, 'M');
+      qr.addData(url);
+      qr.make();
+
+      const canvas = document.createElement('canvas');
+      canvas.width = 800;
+      canvas.height = 1040;
+      const ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, 800, 1040);
+
+      // Üst başlık şeridi
+      ctx.fillStyle = isProf ? '#9f1239' : '#1e3a8a';
+      ctx.fillRect(0, 0, 800, 210);
+      ctx.fillStyle = '#fdf6e9';
+      ctx.textAlign = 'center';
+      ctx.font = 'bold 26px Georgia, serif';
+      ctx.fillText('ÇOMÜ KAMPÜS PUSULASI • 3B BİNA REHBERİ', 400, 74);
+      ctx.font = 'bold 46px Georgia, serif';
+      ctx.fillText(isProf ? 'AKADEMİSYEN GİRİŞİ' : 'ÖĞRENCİ GİRİŞİ', 400, 148);
+
+      // QR çizimi
+      const count = qr.getModuleCount();
+      const qrSize = 520;
+      const cell = qrSize / count;
+      const offsetX = (800 - qrSize) / 2;
+      const offsetY = 265;
+
+      ctx.strokeStyle = isProf ? '#be123c' : '#2563eb';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(offsetX - 24, offsetY - 24, qrSize + 48, qrSize + 48);
+
+      ctx.fillStyle = '#0f172a';
+      for (let r = 0; r < count; r++) {
+        for (let c = 0; c < count; c++) {
+          if (qr.isDark(r, c)) {
+            ctx.fillRect(offsetX + c * cell, offsetY + r * cell, Math.ceil(cell), Math.ceil(cell));
+          }
+        }
+      }
+
+      // Alt açıklama
+      ctx.fillStyle = '#0f172a';
+      ctx.font = 'bold 28px Georgia, serif';
+      ctx.fillText('3B Bina Haritası ve En Kısa Rota İçin Okutun', 400, 880);
+      ctx.fillStyle = '#475569';
+      ctx.font = '20px Georgia, serif';
+      ctx.fillText('Okutulduğunda bulunduğunuz giriş noktası otomatik seçilir.', 400, 926);
+      ctx.font = '16px monospace';
+      ctx.fillText(url.slice(0, 76), 400, 982);
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = isProf ? 'comu-qr-akademisyen-girisi.png' : 'comu-qr-ogrenci-girisi.png';
+      a.click();
+      showToast(`📥 ${isProf ? 'Akademisyen' : 'Öğrenci'} Girişi QR afişi indirildi`);
+    }
+
+    document.querySelectorAll('[data-open-qr]').forEach(btn => btn.addEventListener('click', openQrModal));
+    document.getElementById('qrModalClose').addEventListener('click', closeQrModal);
+    qrModalBackdrop.addEventListener('click', (e) => { if (e.target === qrModalBackdrop) closeQrModal(); });
+    document.getElementById('qrRegenerateBtn').addEventListener('click', () => { renderQrCodes(); showToast('QR kodları güncellendi'); });
+    qrBaseUrlInput.addEventListener('input', renderQrCodes);
+
+    document.querySelectorAll('[data-sim-entrance]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.simEntrance === 'akademisyen' ? 'ENTRANCE_PROF' : 'ENTRANCE_STUDENT';
+        closeQrModal();
+        openMap(null, key);
+      });
+    });
+    document.querySelectorAll('[data-dl-qr]').forEach(btn => {
+      btn.addEventListener('click', () => downloadQrPoster(btn.dataset.dlQr));
+    });
+    document.querySelectorAll('[data-copy-qr]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const url = buildEntranceUrl(btn.dataset.copyQr);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).then(() => showToast('🔗 Giriş QR linki kopyalandı'));
+        } else {
+          showToast(url);
+        }
+      });
+    });
+
+    document.getElementById('qrPrintBtn').addEventListener('click', () => {
+      const sSvg = makeQrSvg(buildEntranceUrl('ogrenci'));
+      const pSvg = makeQrSvg(buildEntranceUrl('akademisyen'));
+      const w = window.open('', '_blank', 'width=900,height=700');
+      if (!w) { showToast('Yazdırma penceresi tarayıcı tarafından engellendi'); return; }
+      w.document.write(`<!DOCTYPE html><html lang="tr"><head><meta charset="UTF-8"><title>ÇOMÜ 3B Harita Kapı QR Kodları</title>
+        <style>body{font-family:Georgia,serif;margin:24px;color:#0f172a}.grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.card{border:2px solid #0f172a;border-radius:16px;padding:24px;text-align:center}.card h2{margin:8px 0 4px;font-size:24px}.card p{margin:4px 0 14px;font-size:13px;color:#475569}.qr{width:240px;height:240px;margin:0 auto 14px}.qr svg{width:100%;height:100%}.url{font-family:monospace;font-size:10px;color:#64748b;word-break:break-all}</style>
+        </head><body><div class="grid">
+        <div class="card"><small>ÇOMÜ KAMPÜS PUSULASI • 3B BİNA REHBERİ</small><h2>🎓 ÖĞRENCİ GİRİŞİ</h2><p>3B bina haritası ve en kısa yürüyüş rotası için okutun</p><div class="qr">${sSvg}</div><div class="url">${buildEntranceUrl('ogrenci')}</div></div>
+        <div class="card"><small>ÇOMÜ KAMPÜS PUSULASI • 3B BİNA REHBERİ</small><h2>👨‍🏫 AKADEMİSYEN GİRİŞİ</h2><p>3B bina haritası ve en kısa yürüyüş rotası için okutun</p><div class="qr">${pSvg}</div><div class="url">${buildEntranceUrl('akademisyen')}</div></div>
+        </div><script>window.onload=()=>window.print();<\/script></body></html>`);
+      w.document.close();
+    });
+
+    /* URL (?giris=ogrenci / ?giris=akademisyen veya #map/...) ile doğrudan 3B harita açılışı */
+    function parseEntranceParam(val) {
+      const v = String(val || '').trim().toLocaleLowerCase('tr-TR');
+      if (['ogrenci', 'öğrenci', 'student', 'entrance_student'].includes(v)) return 'ENTRANCE_STUDENT';
+      if (['akademisyen', 'hoca', 'ogretim', 'öğretim', 'prof', 'entrance_prof'].includes(v)) return 'ENTRANCE_PROF';
+      return null;
+    }
+
     window.addEventListener('load', () => {
+      const params = new URLSearchParams(location.search);
+      const qrEntrance = parseEntranceParam(params.get('giris'));
+      if (qrEntrance) {
+        openMap(null, qrEntrance);
+        return;
+      }
       if (location.hash.startsWith('#map')) {
         const parts = location.hash.split('/');
+        if (parts[1] === 'giris' && parts[2]) {
+          const ent = parseEntranceParam(decodeURIComponent(parts[2]));
+          if (ent) { openMap(null, ent); return; }
+        }
         const roomId = parts[1] ? decodeURIComponent(parts[1]) : null;
         openMap(roomId);
       }
@@ -3705,10 +4130,14 @@
     let mapInitialized = false;
     let mapApi = null;
 
-    window.initCampus3D = async function (initialRoomId = null) {
+    window.initCampus3D = async function (opts = null) {
+      const initialRoomId = (opts && typeof opts === 'object') ? (opts.roomId || null) : opts;
+      const initialEntrance = (opts && typeof opts === 'object') ? (opts.entrance || null) : null;
+
       if (mapInitialized) {
         window.dispatchEvent(new Event('resize'));
-        if (initialRoomId && mapApi) mapApi.selectById(initialRoomId);
+        if (initialEntrance && mapApi) mapApi.selectEntrance(initialEntrance);
+        else if (initialRoomId && mapApi) mapApi.selectById(initialRoomId);
         return;
       }
       mapInitialized = true;
@@ -3886,9 +4315,37 @@
 
         let studentRingOuter = null;
         let profRingOuter = null;
+        let studentLabelDiv = null;
+        let profLabelDiv = null;
+        let activeEntranceBeacon = null;
+        let activeEntranceKey = 'ENTRANCE_STUDENT';
+        const entranceClickables = [];
         let cloudsGroup = null;
         let starsPoints = null;
         let moonMesh = null;
+
+        const ENTRANCE_META = {
+          ENTRANCE_STUDENT: {
+            key: 'ENTRANCE_STUDENT',
+            title: '🎓 Öğrenci Girişi',
+            shortLabel: '🎓 Öğrenci Girişi',
+            sub: 'Köprü Altı Ana Giriş • 1. Kat Güney-Doğu',
+            desc: 'QR konumunuz Öğrenci Girişi olarak seçildi. Aşağıdan bir hedef seçtiğinizde veya 3B binadan bir odaya tıkladığınızda en kısa rota buradan çizilir.',
+            x: 9.0, z: 8.2,
+            camPos: [14, 15.5, 22.5],
+            lookAt: [8.5, 1.4, 6.0]
+          },
+          ENTRANCE_PROF: {
+            key: 'ENTRANCE_PROF',
+            title: '👨‍🏫 Akademisyen Girişi',
+            shortLabel: '👨‍🏫 Öğretim Üyesi Girişi',
+            sub: 'Batı Akademik Kanat Girişi • 1. Kat Sol',
+            desc: 'QR konumunuz Akademisyen Girişi olarak seçildi. Aşağıdan bir hedef seçtiğinizde veya 3B binadan bir odaya tıkladığınızda en kısa rota buradan çizilir.',
+            x: -21.5, z: 0.0,
+            camPos: [-36.5, 15.5, 11.5],
+            lookAt: [-19.5, 1.4, 0.0]
+          }
+        };
 
         /* --- Çevre, Yürüyüş Yolları, Lambalar, Bulutlar & Yıldızlar --- */
         function buildEnvironment() {
@@ -3924,34 +4381,57 @@
           put(new THREE.CylinderGeometry(0.08, 0.08, 2.9, 8), canopyMat, 11.4, 1.45, 6.2, true);
 
           /* 1) ÖĞRENCİ GİRİŞİ */
-          flat(new THREE.CircleGeometry(2.6, 40), themedMat(0xd8e8f8, 0xfde6d2, 0x223354), 9.0, 0.06, 8.2);
+          const studentPad = flat(new THREE.CircleGeometry(2.6, 40), themedMat(0xd8e8f8, 0xfde6d2, 0x223354), 9.0, 0.06, 8.2);
+          studentPad.userData = { isEntrance: true, entranceKey: 'ENTRANCE_STUDENT' };
           studentRingOuter = flat(new THREE.RingGeometry(2.6, 2.95, 40), themedMat(0xec4899, 0xf43f5e, 0xf472b6), 9.0, 0.07, 8.2);
           const studentPin = put(
             new THREE.CylinderGeometry(0.56, 0.56, 0.24, 24),
             std(0xec4899, { emissive: 0xdb2777, emissiveIntensity: 0.55, roughness: 0.3 }),
             9.0, 0.2, 8.2
           );
-          const sDiv = document.createElement('div');
-          sDiv.className = 'entrance-label';
-          sDiv.textContent = '🎓 Öğrenci Girişi';
-          const sLbl = new CSS2DObject(sDiv);
+          studentPin.userData = { isEntrance: true, entranceKey: 'ENTRANCE_STUDENT' };
+          entranceClickables.push(studentPad, studentPin);
+          studentLabelDiv = document.createElement('div');
+          studentLabelDiv.className = 'entrance-label';
+          studentLabelDiv.textContent = '🎓 Öğrenci Girişi';
+          const sLbl = new CSS2DObject(studentLabelDiv);
           sLbl.position.set(0, 1.55, 0);
           studentPin.add(sLbl);
 
-          /* 2) ÖĞRETİM ÜYESİ GİRİŞİ */
-          flat(new THREE.CircleGeometry(2.2, 40), themedMat(0xfce7f3, 0xfce0d0, 0x3b1d36), -21.5, 0.06, 0);
+          /* 2) ÖĞRETİM ÜYESİ / AKADEMİSYEN GİRİŞİ */
+          const profPad = flat(new THREE.CircleGeometry(2.2, 40), themedMat(0xfce7f3, 0xfce0d0, 0x3b1d36), -21.5, 0.06, 0);
+          profPad.userData = { isEntrance: true, entranceKey: 'ENTRANCE_PROF' };
           profRingOuter = flat(new THREE.RingGeometry(2.2, 2.52, 40), themedMat(0xf43f5e, 0xfb7185, 0xfb7185), -21.5, 0.07, 0);
           const profPin = put(
             new THREE.CylinderGeometry(0.50, 0.50, 0.24, 24),
             std(0xf43f5e, { emissive: 0xe11d48, emissiveIntensity: 0.5, roughness: 0.3 }),
             -21.5, 0.2, 0
           );
-          const pDiv = document.createElement('div');
-          pDiv.className = 'entrance-label';
-          pDiv.textContent = '👨‍🏫 Öğretim Üyesi Girişi';
-          const pLbl = new CSS2DObject(pDiv);
+          profPin.userData = { isEntrance: true, entranceKey: 'ENTRANCE_PROF' };
+          entranceClickables.push(profPad, profPin);
+          profLabelDiv = document.createElement('div');
+          profLabelDiv.className = 'entrance-label';
+          profLabelDiv.textContent = '👨‍🏫 Öğretim Üyesi Girişi';
+          const pLbl = new CSS2DObject(profLabelDiv);
           pLbl.position.set(0, 1.55, 0);
           profPin.add(pLbl);
+
+          /* QR Seçili Giriş Işık Sütunu ("Buradasınız" İşaretçisi) */
+          activeEntranceBeacon = new THREE.Group();
+          const beamMat = new THREE.MeshBasicMaterial({
+            color: 0x10b981, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide
+          });
+          const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.65, 9.5, 24, 1, true), beamMat);
+          beam.position.y = 4.85;
+          const haloRing = new THREE.Mesh(
+            new THREE.RingGeometry(2.8, 3.35, 40),
+            new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.92 })
+          );
+          haloRing.rotation.x = -Math.PI / 2;
+          haloRing.position.y = 0.09;
+          activeEntranceBeacon.add(beam, haloRing);
+          activeEntranceBeacon.visible = false;
+          scene.add(activeEntranceBeacon);
 
           /* Kampüs Sokak Lambaları (Gerçek PointLight + Işık Halesi + Zemin Aydınlatması) */
           const poleGeo = new THREE.CylinderGeometry(0.06, 0.09, 3.6, 8);
@@ -4739,12 +5219,23 @@
             }
           }
 
-          // Giriş Noktaları (1. katta göster)
+          // Giriş Noktaları (1. katta göster — tıklanabilir + aktif QR girişi vurgulu)
           if (activeFloor === 1) {
-            [[9.0, 8.2, '#ec4899'], [-21.5, 0, '#f43f5e']].forEach(([cx, cy, col]) => {
+            [
+              { key: 'ENTRANCE_STUDENT', cx: 9.0, cy: 8.2, col: '#ec4899', label: '🎓 Öğrenci Girişi' },
+              { key: 'ENTRANCE_PROF', cx: -21.5, cy: 0, col: '#f43f5e', label: '👨‍🏫 Akademisyen Girişi' }
+            ].forEach(({ key, cx, cy, col, label }) => {
+              const isAct = activeEntranceKey === key && activeEntranceBeacon && activeEntranceBeacon.visible;
               const c = document.createElementNS(NS, 'circle');
-              c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', '1.0');
-              c.setAttribute('fill', col); c.setAttribute('stroke', '#fff'); c.setAttribute('stroke-width', '0.35');
+              c.setAttribute('cx', cx); c.setAttribute('cy', cy); c.setAttribute('r', isAct ? '1.45' : '1.05');
+              c.setAttribute('fill', isAct ? '#10b981' : col);
+              c.setAttribute('stroke', isAct ? '#facc15' : '#fff');
+              c.setAttribute('stroke-width', isAct ? '0.55' : '0.35');
+              c.style.cursor = 'pointer';
+              const t = document.createElementNS(NS, 'title');
+              t.textContent = label + (isAct ? ' (Buradasınız)' : '');
+              c.appendChild(t);
+              c.addEventListener('click', () => selectEntrance(key));
               minimapSvg.appendChild(c);
             });
           }
@@ -4812,6 +5303,99 @@
             else if (currentFloorMode === 'all') lbl.obj.visible = false;
             else lbl.obj.visible = (lbl.kat === Number(currentFloorMode) && lbl.blok !== 'spor');
           });
+        }
+
+        function setEntranceHighlight(entranceKey, showBeacon = true) {
+          activeEntranceKey = entranceKey;
+          const meta = ENTRANCE_META[entranceKey];
+          if (!meta) return;
+          if (originSelect) originSelect.value = entranceKey;
+          if (studentLabelDiv) {
+            const isS = entranceKey === 'ENTRANCE_STUDENT' && showBeacon;
+            studentLabelDiv.classList.toggle('is-here', isS);
+            studentLabelDiv.textContent = isS ? '📍 BURADASINIZ • 🎓 Öğrenci Girişi' : '🎓 Öğrenci Girişi';
+          }
+          if (profLabelDiv) {
+            const isP = entranceKey === 'ENTRANCE_PROF' && showBeacon;
+            profLabelDiv.classList.toggle('is-here', isP);
+            profLabelDiv.textContent = isP ? '📍 BURADASINIZ • 👨‍🏫 Akademisyen Girişi' : '👨‍🏫 Öğretim Üyesi Girişi';
+          }
+          if (activeEntranceBeacon) {
+            activeEntranceBeacon.position.set(meta.x, 0, meta.z);
+            activeEntranceBeacon.visible = showBeacon;
+          }
+        }
+
+        function selectEntrance(entranceKey) {
+          const meta = ENTRANCE_META[entranceKey] || ENTRANCE_META.ENTRANCE_STUDENT;
+          if (selectedOda && roomMeshes[selectedOda.id]) {
+            const prev = roomMeshes[selectedOda.id];
+            prev.mesh.material.color.setHex(prev.baseColor);
+            prev.mesh.material.emissive.setHex(0x000000);
+            roomLabels[selectedOda.id].div.classList.remove('active');
+            roomLabels[selectedOda.id].div.textContent = selectedOda.odaNo;
+          }
+          selectedOda = null;
+          clearRoute();
+          setFloorMode('all');
+          setEntranceHighlight(meta.key, true);
+
+          // Kamera seçilen giriş noktasına odaklanır
+          focusEase = 0.07;
+          isTopView = false;
+          document.getElementById('topViewBtn').classList.remove('active');
+          targetCamPos.set(...meta.camPos);
+          targetLookAt.set(...meta.lookAt);
+          isFocusing = true;
+
+          // Bilgi kartını "Buradasınız (QR Girişi)" modunda göster
+          const infoCard = document.getElementById('infoCard');
+          infoCard.dataset.blok = 'spor';
+          const badge = document.getElementById('cardBadge');
+          badge.className = 'badge spor';
+          badge.textContent = '📍 QR Konum Seçildi • Başlangıç Noktası';
+          document.getElementById('cardTitle').textContent = meta.title;
+          document.getElementById('cardSub').textContent = meta.sub;
+
+          const contactHost = document.getElementById('cardContact');
+          if (contactHost) { contactHost.replaceChildren(); contactHost.classList.remove('show'); }
+
+          const metrics = document.getElementById('cardMetrics');
+          metrics.replaceChildren();
+          ['✓ Başlangıç noktası ayarlandı', '🧭 Hedef seç → rota çizilsin'].forEach(txt => {
+            const pill = document.createElement('span');
+            pill.className = 'metric-pill';
+            pill.textContent = txt;
+            metrics.appendChild(pill);
+          });
+
+          const routeBox = document.getElementById('cardRoute');
+          routeBox.replaceChildren();
+          const p = document.createElement('p');
+          p.textContent = meta.desc;
+          const qRow = document.createElement('div');
+          qRow.className = 'entrance-quick-row';
+          [
+            { label: '🔵 Derslik Ara', act: () => document.querySelector('.chip[data-filter="derslik"]').click() },
+            { label: '🔴 Hoca Ara', act: () => document.querySelector('.chip[data-filter="akademik"]').click() },
+            { label: '🟠 Kafe', act: () => document.querySelector('.chip[data-filter="sosyal"]').click() },
+            { label: '🟢 Spor Salonu', act: () => document.querySelector('.chip[data-filter="spor"]').click() }
+          ].forEach(q => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'entrance-quick-chip';
+            b.textContent = q.label;
+            b.addEventListener('click', q.act);
+            qRow.appendChild(b);
+          });
+          routeBox.append(p, qRow);
+
+          const favBtn = document.getElementById('favRoomBtn');
+          favBtn.textContent = '☆';
+          favBtn.classList.remove('is-fav');
+          infoCard.style.display = 'flex';
+          renderMinimap();
+          window.showCampusToast(`📍 ${meta.title} seçildi`);
         }
 
         function focusCameraOn(oda) {
@@ -4970,11 +5554,18 @@
         });
 
         /* --- Rota Başlangıç Değişikliği --- */
-        if (originSelect) {
-          originSelect.addEventListener('change', () => {
-            if (selectedOda) selectRoom(selectedOda, true);
-          });
-        }
+          if (originSelect) {
+            originSelect.addEventListener('change', () => {
+              const val = originSelect.value;
+              if (val === 'ENTRANCE_STUDENT' || val === 'ENTRANCE_PROF') {
+                setEntranceHighlight(val, true);
+              } else if (activeEntranceBeacon) {
+                activeEntranceBeacon.visible = false;
+              }
+              if (selectedOda) selectRoom(selectedOda, true);
+              else if (val === 'ENTRANCE_STUDENT' || val === 'ENTRANCE_PROF') selectEntrance(val);
+            });
+          }
 
         /* --- Bilgi Kartı Aksiyonları --- */
         document.getElementById('favRoomBtn').addEventListener('click', () => {
@@ -5144,7 +5735,10 @@
 
         document.getElementById('resetViewBtn').addEventListener('click', resetView);
         document.getElementById('resetDockBtn').addEventListener('click', resetView);
-        document.getElementById('focusRoomBtn').addEventListener('click', () => { if (selectedOda) focusCameraOn(selectedOda); });
+        document.getElementById('focusRoomBtn').addEventListener('click', () => {
+          if (selectedOda) focusCameraOn(selectedOda);
+          else if (activeEntranceKey && ENTRANCE_META[activeEntranceKey]) selectEntrance(activeEntranceKey);
+        });
 
         /* --- Klavye Kısayolları (3B Harita Görünümünde) --- */
         window.addEventListener('keydown', (e) => {
@@ -5170,11 +5764,12 @@
         let downX = 0, downY = 0;
 
         function getVisibleClickables() {
-          return clickableMeshes.filter(m => {
+          const rooms = clickableMeshes.filter(m => {
             const o = m.userData;
             if (o.blok === 'spor' || currentFloorMode === 'all') return true;
             return o.kat === Number(currentFloorMode);
           });
+          return [...rooms, ...entranceClickables];
         }
 
         renderer.domElement.addEventListener('pointermove', (e) => {
@@ -5185,12 +5780,24 @@
           const hits = raycaster.intersectObjects(getVisibleClickables(), false);
 
           if (hits.length > 0) {
-            const oda = hits[0].object.userData;
+            const data = hits[0].object.userData;
             container.classList.add('is-hovering');
-            hoverTip.textContent = `${oda.odaNo} • ${oda.baslik}`;
             hoverTip.style.left = `${Math.min(window.innerWidth - 220, e.clientX + 14)}px`;
             hoverTip.style.top = `${Math.max(12, e.clientY - 34)}px`;
             hoverTip.style.display = 'block';
+
+            if (data.isEntrance) {
+              const meta = ENTRANCE_META[data.entranceKey];
+              hoverTip.textContent = `${meta.title} (Başlangıç seçmek için tıkla)`;
+              if (hoveredOdaId && (!selectedOda || selectedOda.id !== hoveredOdaId)) {
+                roomMeshes[hoveredOdaId].mesh.material.emissive.setHex(0x000000);
+                hoveredOdaId = null;
+              }
+              return;
+            }
+
+            const oda = data;
+            hoverTip.textContent = `${oda.odaNo} • ${oda.baslik}`;
 
             if (hoveredOdaId && hoveredOdaId !== oda.id && (!selectedOda || selectedOda.id !== hoveredOdaId)) {
               roomMeshes[hoveredOdaId].mesh.material.emissive.setHex(0x000000);
@@ -5218,7 +5825,11 @@
           pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
           raycaster.setFromCamera(pointer, camera);
           const hits = raycaster.intersectObjects(getVisibleClickables(), false);
-          if (hits.length > 0) selectRoom(hits[0].object.userData);
+          if (hits.length > 0) {
+            const data = hits[0].object.userData;
+            if (data.isEntrance) selectEntrance(data.entranceKey);
+            else selectRoom(data);
+          }
         });
 
         /* --- 3 Atmosfer Işık Modu: Gündüz -> Gün Batımı -> Gece --- */
@@ -5301,6 +5912,9 @@
           selectById(id) {
             const found = ODALAR.find(r => r.id.toLowerCase() === String(id).toLowerCase() || r.odaNo.toLowerCase() === String(id).toLowerCase());
             if (found) selectRoom(found);
+          },
+          selectEntrance(key) {
+            selectEntrance(key);
           }
         };
 
@@ -5312,7 +5926,10 @@
           }
         };
 
-        if (initialRoomId) {
+        if (initialEntrance) {
+          camera.position.set(0, 46, 52);
+          selectEntrance(initialEntrance);
+        } else if (initialRoomId) {
           camera.position.set(-22, 48, 56);
           mapApi.selectById(initialRoomId);
         } else {
@@ -5365,10 +5982,15 @@
             camera.position.z = controls.target.z + Math.sin(angle) * radius;
           }
 
-          // Giriş Halkaları Nabız Animasyonu
+          // Giriş Halkaları & QR Işık Sütunu Nabız Animasyonu
           const pulse = 1 + Math.sin(elapsed * 2.4) * 0.05;
           if (studentRingOuter) studentRingOuter.scale.set(pulse, pulse, 1);
           if (profRingOuter) profRingOuter.scale.set(pulse, pulse, 1);
+          if (activeEntranceBeacon && activeEntranceBeacon.visible) {
+            const bp = 1 + Math.sin(elapsed * 3.4) * 0.1;
+            activeEntranceBeacon.children[1].scale.set(bp, bp, 1);
+            activeEntranceBeacon.children[0].material.opacity = 0.18 + Math.sin(elapsed * 2.8) * 0.09;
+          }
           if (targetPulseRing) {
             const tp = 1 + Math.sin(elapsed * 4.0) * 0.16;
             targetPulseRing.scale.set(tp, tp, 1);
