@@ -2154,15 +2154,162 @@
       .right-dock { right: 8px; }
     }
 
+    /* ==========================================================================
+       11. GİRİŞ ANİMASYONU (SPLASH SCREEN — Ç. -> SOL ÜST KÖŞEYE UÇUŞ)
+       ========================================================================== */
+    #splash-screen {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      overflow: hidden;
+      cursor: pointer;
+      transition: visibility 0.85s ease;
+    }
+    #splash-screen.hide {
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-bg {
+      position: absolute;
+      inset: 0;
+      background-color: #0b1f3a;
+      background-image: radial-gradient(circle at 50% 45%, #132e54 0%, #0b1f3a 65%, #071426 100%);
+      transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    #splash-screen.is-flying .splash-bg,
+    #splash-screen.hide .splash-bg {
+      opacity: 0;
+    }
+    .splash-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #ffffff;
+      width: 100%;
+      padding: 1rem;
+      pointer-events: none;
+    }
+    .splash-letter {
+      position: absolute;
+      font-size: clamp(4.8rem, 15vw, 8.8rem);
+      font-weight: 800;
+      letter-spacing: 2px;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.7);
+      text-shadow: 0 12px 34px rgba(0, 0, 0, 0.4);
+    }
+    #splash-screen.splash-screen-active .splash-letter {
+      animation: showSplashC 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .splash-dot { color: #38bdf8; }
+    .splash-title-wrapper {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0) scale(1);
+      will-change: transform, opacity;
+    }
+    #splash-screen.splash-screen-active .splash-title-wrapper {
+      animation: showSplashTitle 1.15s cubic-bezier(0.22, 1, 0.36, 1) 1.05s forwards;
+    }
+    #splash-screen.is-flying .splash-title-wrapper {
+      animation: flyToTopLeft 0.88s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes flyToTopLeft {
+      0% {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+      76% {
+        opacity: 0.92;
+        transform: translate3d(var(--fly-x, -38vw), var(--fly-y, -42vh), 0) scale(0.38);
+      }
+      100% {
+        opacity: 0;
+        transform: translate3d(var(--fly-x, -38vw), var(--fly-y, -42vh), 0) scale(0.32);
+      }
+    }
+    .splash-title {
+      font-size: clamp(2.1rem, 6.5vw, 4rem);
+      font-weight: 700;
+      letter-spacing: 1px;
+      line-height: 1.15;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+    }
+    .splash-subtitle {
+      margin-top: 0.45rem;
+      font-size: clamp(0.78rem, 2vw, 0.95rem);
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.68);
+      font-weight: 600;
+    }
+    .splash-line {
+      width: 0;
+      height: 2px;
+      margin: 1.2rem auto 0;
+      background: linear-gradient(90deg, transparent, #38bdf8, transparent);
+      border-radius: 999px;
+      opacity: 0;
+    }
+    #splash-screen.splash-screen-active .splash-line {
+      animation: expandSplashLine 1.05s ease 1.15s forwards;
+    }
+    #splash-screen.is-flying .splash-line {
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    @keyframes showSplashC {
+      0% { opacity: 0; transform: scale(0.7); }
+      30% { opacity: 1; transform: scale(1); }
+      70% { opacity: 1; transform: scale(1); }
+      100% { opacity: 0; transform: scale(1.22); }
+    }
+    @keyframes showSplashTitle {
+      0% { opacity: 0; transform: translate3d(0, 18px, 0) scale(1); }
+      100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    @keyframes expandSplashLine {
+      0% { width: 0; opacity: 0; }
+      30% { opacity: 1; }
+      100% { width: 150px; opacity: 0.92; }
+    }
+    @keyframes brandDockPulse {
+      0% { transform: scale(0.94); filter: brightness(1.18); }
+      60% { transform: scale(1.04); filter: brightness(1.08); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+    .portal-brand.is-docked { animation: brandDockPulse 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       .portal-hero-bg { animation: none; }
       .reveal { opacity: 1; transform: none; transition: none; }
+      #splash-screen { display: none !important; }
     }
   </style>
 </head>
 
 <body data-view="portal" data-portal-theme="luxury">
+
+  <!-- Giriş Animasyonu (Splash Screen: Ç. -> ÇOMÜ Kampüs -> Sol Üst Köşeye Uçuş) -->
+  <div id="splash-screen" class="splash-screen-active" aria-live="polite" title="Geçmek için tıklayın">
+    <div class="splash-bg" aria-hidden="true"></div>
+    <div class="splash-content">
+      <span class="splash-letter">Ç<span class="splash-dot">.</span></span>
+      <div class="splash-title-wrapper" id="splashTitleWrap">
+        <div class="splash-title">ÇOMÜ Kampüs</div>
+        <div class="splash-subtitle">Çanakkale Onsekiz Mart Üniversitesi</div>
+        <div class="splash-line"></div>
+      </div>
+    </div>
+  </div>
 
   <!-- Flu ÇOMÜ Yeşil Kampüs Arka Planı -->
   <div class="portal-bg-stage" aria-hidden="true">
@@ -3812,6 +3959,7 @@
     const STATIC_SERVICES = [
       { title: '3B Bina Rehberini Başlat', sub: 'İnteraktif 3 katlı bina ve rota motoru', tag: '3B HARİTA', action: () => openMap() },
       { title: 'QR Giriş Kodları (Öğrenci / Akademisyen)', sub: 'Kapı QR kodlarını görüntüle, indir veya test et', tag: 'QR KOD', action: () => openQrModal() },
+      { title: 'Giriş Animasyonunu Tekrar Oynat', sub: 'Ç. → ÇOMÜ Kampüs sol üst köşe geçişi', tag: 'ANİMASYON', action: () => playSplashAnimation() },
       { title: 'GANO / Ortalama Hesaplayıcı', sub: 'ÇOMÜ 4.00 not sistemi hesaplama', tag: 'ARAÇ', action: () => { smoothScrollToTarget('#araclar'); document.querySelector('[data-tool-tab="gpa"]').click(); } },
       { title: 'Vize / Final Geçme Notu', sub: 'Finalden gereken minimum puanı bul', tag: 'ARAÇ', action: () => { smoothScrollToTarget('#araclar'); document.querySelector('[data-tool-tab="vf"]').click(); } },
       { title: 'ÜBYS — Öğrenci Bilgi Sistemi', sub: 'ubys.comu.edu.tr', tag: 'RESMÎ', action: () => window.open('https://ubys.comu.edu.tr/', '_blank', 'noopener') },
@@ -4095,6 +4243,73 @@
       w.document.close();
     });
 
+    /* =========================================================================
+       GİRİŞ ANİMASYONU (Ç. -> ÇOMÜ KAMPÜS -> SOL ÜST KÖŞEYE UÇUŞ)
+       ========================================================================= */
+    const splashEl = document.getElementById('splash-screen');
+    const splashTitleWrap = document.getElementById('splashTitleWrap');
+    const portalBrandEl = document.querySelector('.portal-brand');
+    let splashFlyTimer = null;
+    let splashHideTimer = null;
+
+    function computeSplashFlyTarget() {
+      if (!splashTitleWrap) return;
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      let targetX = 110;
+      let targetY = 32;
+      if (portalBrandEl && document.body.dataset.view !== 'map') {
+        const rect = portalBrandEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          targetX = rect.left + rect.width * 0.5;
+          targetY = rect.top + rect.height * 0.5;
+        }
+      }
+      const dx = Math.round(targetX - vw * 0.5);
+      const dy = Math.round(targetY - vh * 0.5);
+      splashTitleWrap.style.setProperty('--fly-x', `${dx}px`);
+      splashTitleWrap.style.setProperty('--fly-y', `${dy}px`);
+    }
+
+    function finishSplashToCorner() {
+      if (!splashEl || splashEl.classList.contains('hide')) return;
+      if (splashFlyTimer) clearTimeout(splashFlyTimer);
+      if (splashHideTimer) clearTimeout(splashHideTimer);
+      computeSplashFlyTarget();
+      splashEl.classList.add('is-flying');
+      splashHideTimer = setTimeout(() => {
+        splashEl.classList.add('hide');
+        if (portalBrandEl && document.body.dataset.view !== 'map') {
+          portalBrandEl.classList.remove('is-docked');
+          void portalBrandEl.offsetWidth;
+          portalBrandEl.classList.add('is-docked');
+        }
+      }, 880);
+    }
+
+    function playSplashAnimation() {
+      if (!splashEl) return;
+      if (splashFlyTimer) clearTimeout(splashFlyTimer);
+      if (splashHideTimer) clearTimeout(splashHideTimer);
+
+      splashEl.classList.remove('hide', 'is-flying', 'splash-screen-active');
+      void splashEl.offsetWidth;
+      splashEl.classList.add('splash-screen-active');
+
+      // 2.25s sonra yazıyı sol üst köşeye uçurarak siteyi aç
+      splashFlyTimer = setTimeout(finishSplashToCorner, 2250);
+    }
+
+    if (splashEl) {
+      splashEl.addEventListener('click', finishSplashToCorner);
+    }
+    if (portalBrandEl) {
+      portalBrandEl.addEventListener('dblclick', (e) => {
+        e.preventDefault();
+        playSplashAnimation();
+      });
+    }
+
     /* URL (?giris=ogrenci / ?giris=akademisyen veya #map/...) ile doğrudan 3B harita açılışı */
     function parseEntranceParam(val) {
       const v = String(val || '').trim().toLocaleLowerCase('tr-TR');
@@ -4108,17 +4323,25 @@
       const qrEntrance = parseEntranceParam(params.get('giris'));
       if (qrEntrance) {
         openMap(null, qrEntrance);
+        splashFlyTimer = setTimeout(finishSplashToCorner, 1800);
         return;
       }
       if (location.hash.startsWith('#map')) {
         const parts = location.hash.split('/');
         if (parts[1] === 'giris' && parts[2]) {
           const ent = parseEntranceParam(decodeURIComponent(parts[2]));
-          if (ent) { openMap(null, ent); return; }
+          if (ent) {
+            openMap(null, ent);
+            splashFlyTimer = setTimeout(finishSplashToCorner, 1800);
+            return;
+          }
         }
         const roomId = parts[1] ? decodeURIComponent(parts[1]) : null;
         openMap(roomId);
+        splashFlyTimer = setTimeout(finishSplashToCorner, 1800);
+        return;
       }
+      splashFlyTimer = setTimeout(finishSplashToCorner, 2250);
     });
   })();
   </script>
